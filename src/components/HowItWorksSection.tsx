@@ -11,7 +11,7 @@ const HowItWorksSection = ({ id }: { id?: string }) => {
           {}
           <div className="hidden md:block absolute top-0 left-0 right-0 w-full h-full z-0 pointer-events-none">
             <div className="relative w-full h-full flex items-center justify-center" style={{ top: 'calc(47% - 185px)' }}>
-              <svg width="1500px" height="100px" viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet" className="overflow-visible">
+              <svg width="100%" height="100px" viewBox="0 0 800 100" preserveAspectRatio="xMidYMid meet" className="overflow-visible">
                 <path
                   d="M30,35 C150,-80 250,-80 400,35 S600,150 770,45"
                   stroke="#ffff"
@@ -26,7 +26,7 @@ const HowItWorksSection = ({ id }: { id?: string }) => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative z-10"> {}
             {}
             <div className="flex flex-col items-center text-center">
-              <div className="p-4 mb-6 w-64 h-34 flex items-center justify-center">
+              <div className="p-4 mb-6 w-64 max-w-full h-34 flex items-center justify-center">
                 <Image
                   src={set}
                   alt="Step 1: Set Your Trip Details"
@@ -43,7 +43,7 @@ const HowItWorksSection = ({ id }: { id?: string }) => {
 
             {}
             <div className="flex flex-col items-center text-center">
-              <div className="p-4 mb-6 w-64 h-34 flex items-center justify-center">
+              <div className="p-4 mb-6 w-64 max-w-full h-34 flex items-center justify-center">
                 <Image
                   src={letai}
                   alt="Step 2: Let AI Handle the Planning"
@@ -60,7 +60,7 @@ const HowItWorksSection = ({ id }: { id?: string }) => {
 
             {}
             <div className="flex flex-col items-center text-center">
-              <div className="p-4 mb-6 w-64 h-34 flex items-center justify-center">
+              <div className="p-4 mb-6 w-64 max-w-full h-34 flex items-center justify-center">
                 <Image
                   src={explore}
                   alt="Step 3: Explore Baguio Effortlessly"
