@@ -30,7 +30,7 @@ const TRAVELERS: TravelerType[] = [
     description:
       "From scenic walks to hidden date spots, Tarana.ai takes care of the route so you can focus on each other.",
     image: couples,
-    alt: "A couple smiling at each other with misty mountains behind them.",
+    alt: "A couple standing close with misty mountains behind them.",
   },
   {
     title: "Barkadas",
@@ -42,10 +42,12 @@ const TRAVELERS: TravelerType[] = [
 ];
 
 const TravelersSection = ({ id }: { id?: string }) => {
+  const headingId = `${id ?? "travelers"}-heading`;
+
   return (
     <section
       id={id}
-      aria-labelledby="travelers-heading"
+      aria-labelledby={headingId}
       className="bg-white px-4 py-20 sm:px-6 md:py-24 lg:px-8"
     >
       <div className="mx-auto max-w-7xl">
@@ -56,7 +58,7 @@ const TravelersSection = ({ id }: { id?: string }) => {
               Travel styles
             </p>
             <h2
-              id="travelers-heading"
+              id={headingId}
               className="max-w-xl text-balance text-4xl font-medium leading-[1.05] tracking-[-0.02em] text-gray-900 md:text-5xl"
             >
               Perfect for{" "}
@@ -73,14 +75,18 @@ const TravelersSection = ({ id }: { id?: string }) => {
 
         <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-8">
           {TRAVELERS.map((traveler, index) => (
-            <article key={traveler.title} className="group">
+            <article
+              key={traveler.title}
+              aria-labelledby={`${headingId}-${index}`}
+              className="group"
+            >
               <div className="relative aspect-square overflow-hidden rounded-3xl bg-gray-100 ring-1 ring-gray-900/5">
                 <Image
                   src={traveler.image}
                   alt={traveler.alt}
                   fill
-                  sizes="(min-width: 1280px) 300px, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 92vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:transform-none"
+                  sizes="(min-width: 1280px) 300px, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, calc(100vw - 2rem)"
+                  className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03] motion-reduce:transition-none"
                   style={
                     traveler.objectPosition
                       ? { objectPosition: traveler.objectPosition }
@@ -98,7 +104,10 @@ const TravelersSection = ({ id }: { id?: string }) => {
                   >
                     {String(index + 1).padStart(2, "0")}
                   </p>
-                  <h3 className="mt-1.5 text-xl font-medium leading-none tracking-[-0.015em] text-white sm:text-2xl">
+                  <h3
+                    id={`${headingId}-${index}`}
+                    className="mt-1.5 text-xl font-medium leading-none tracking-[-0.015em] text-white sm:text-2xl"
+                  >
                     {traveler.title}
                   </h3>
                 </div>
