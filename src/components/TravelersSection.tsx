@@ -1,77 +1,117 @@
-"use client";
-
-import { useState } from "react";
-import Image, { StaticImageData } from "next/image";
+import Image from "next/image";
 import { barkadas, couples, family, solo_travel } from "../../public";
 
 interface TravelerType {
   title: string;
   description: string;
-  image: StaticImageData | string;
+  image: string;
+  alt: string;
+  objectPosition?: string;
 }
 
+const TRAVELERS: TravelerType[] = [
+  {
+    title: "Solo Traveler",
+    description:
+      "Go at your own pace and discover hidden gems, peaceful trails, and cozy cafés — all tailored to your vibe.",
+    image: solo_travel,
+    alt: "A traveler in a patterned jacket pauses beside a tree-lined road.",
+  },
+  {
+    title: "Families",
+    description:
+      "Kid-friendly activities, safety-first recommendations, and flexible schedules perfect for family bonding.",
+    image: family,
+    alt: "A family smiling together among tall pine trees.",
+    objectPosition: "50% 20%",
+  },
+  {
+    title: "Couples",
+    description:
+      "From scenic walks to hidden date spots, Tarana.ai takes care of the route so you can focus on each other.",
+    image: couples,
+    alt: "A couple smiling at each other with misty mountains behind them.",
+  },
+  {
+    title: "Barkadas",
+    description:
+      "Whether it's food trips or thrill spots, Tarana.ai keeps your crew in sync. Real-time updates, shared plans, zero chaos.",
+    image: barkadas,
+    alt: "Three friends sitting together on a green hillside.",
+  },
+];
+
 const TravelersSection = ({ id }: { id?: string }) => {
-  const [travelers] = useState<TravelerType[]>([
-    {
-      title: "Solo Traveler",
-      description:
-        "Go at your own pace and discover hidden gems, peaceful trails, and cozy cafés — all tailored to your vibe.",
-      image: solo_travel,
-    },
-    {
-      title: "Families",
-      description:
-        "Kid-friendly activities, safety-first recommendations, and flexible schedules perfect for family bonding.",
-      image: family,
-    },
-    {
-      title: "Couples",
-      description:
-        "From scenic walks to hidden date spots, Tarana.ai helps you focus on each other while we take care of the route.",
-      image: couples,
-    },
-    {
-      title: "Barkadas",
-      description:
-        "Whether its food trips or thrill spots, Tarana.ai keeps your crew in sync. Real-time updates, shared plans, zero chaos.",
-      image: barkadas,
-    },
-  ]);
-
   return (
-    <section id={id} className="py-16 px-4 bg-white">
-      <div className="max-w-7xl mx-auto">
-        <h2 className="text-5xl font-medium text-center mb-16 bg-gradient-to-b from-blue-700 to-blue-500 bg-clip-text text-transparent">Perfect for All Travelers</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {travelers.map((traveler, index) => (
-            <div
-              key={index}
-              className="bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-[5px_5px_10px_theme(colors.sky.300/50%),_-5px_-5px_10px_theme(colors.white/70%)] transition-shadow"
+    <section
+      id={id}
+      aria-labelledby="travelers-heading"
+      className="bg-white px-4 py-20 sm:px-6 md:py-24 lg:px-8"
+    >
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between md:gap-12">
+          <div>
+            <p className="mb-4 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.24em] text-blue-600">
+              <span className="h-px w-8 bg-blue-600/30" aria-hidden="true" />
+              Travel styles
+            </p>
+            <h2
+              id="travelers-heading"
+              className="max-w-xl text-balance text-4xl font-medium leading-[1.05] tracking-[-0.02em] text-gray-900 md:text-5xl"
             >
-              {}
-              <div className="aspect-[4/3] relative w-full h-40">
-                <Image
-                  src={traveler.image || "/placeholder.svg"}
-                  alt={traveler.title}
-                  fill
-                  className="object-cover w-full h-full"
-                  style={traveler.title === "Families" ? { objectPosition: "center calc(50% + 48px)" } : undefined}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                />
-              </div>
+              Perfect for{" "}
+              <span className="bg-gradient-to-b from-blue-700 to-blue-500 bg-clip-text text-transparent">
+                all travelers
+              </span>
+            </h2>
+          </div>
+          <p className="max-w-xs text-[15px] leading-relaxed text-gray-500 md:pb-1">
+            Four ways to explore Baguio. Each itinerary is shaped around who
+            you&apos;re with.
+          </p>
+        </div>
 
-              {}
-              <div className="p-6 text-center h-44">
-                <h3 className="text-2xl font-medium mb-3">{traveler.title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{traveler.description}</p>
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-8">
+          {TRAVELERS.map((traveler, index) => (
+            <article key={traveler.title} className="group">
+              <div className="relative aspect-square overflow-hidden rounded-3xl bg-gray-100 ring-1 ring-gray-900/5">
+                <Image
+                  src={traveler.image}
+                  alt={traveler.alt}
+                  fill
+                  sizes="(min-width: 1280px) 300px, (min-width: 1024px) 23vw, (min-width: 640px) 46vw, 92vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:transform-none"
+                  style={
+                    traveler.objectPosition
+                      ? { objectPosition: traveler.objectPosition }
+                      : undefined
+                  }
+                />
+                <div
+                  className="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-gray-950/25 to-transparent forced-colors:hidden"
+                  aria-hidden="true"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-5 forced-colors:bg-white sm:p-6">
+                  <p
+                    className="text-[10px] font-medium uppercase tracking-[0.24em] text-white/70"
+                    aria-hidden="true"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-1.5 text-xl font-medium leading-none tracking-[-0.015em] text-white sm:text-2xl">
+                    {traveler.title}
+                  </h3>
+                </div>
               </div>
-            </div>
+              <p className="mt-5 text-pretty text-sm leading-relaxed text-gray-600">
+                {traveler.description}
+              </p>
+            </article>
           ))}
         </div>
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default TravelersSection
+export default TravelersSection;
