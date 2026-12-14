@@ -28,9 +28,9 @@ const requestBodySchema = z.object({ route: routeSnapshotSchema }).strict()
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const routeId = params.id
+  const { id: routeId } = await params
   const requestId = getRequestId(request)
 
   return timedHttp('/api/routes/traffic-analysis/[id]', 'POST', async () => {

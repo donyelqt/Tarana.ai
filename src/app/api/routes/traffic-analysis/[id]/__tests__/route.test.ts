@@ -73,7 +73,7 @@ describe('POST /api/routes/traffic-analysis/[id]', () => {
   })
 
   it('returns live analyzer output and logs bounded request metadata', async () => {
-    const response = await POST(request(), { params: { id: validRoute.id } })
+    const response = await POST(request(), { params: Promise.resolve({ id: validRoute.id }) })
 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual(analysis)
@@ -96,7 +96,7 @@ describe('POST /api/routes/traffic-analysis/[id]', () => {
     ['invalid coordinates', { ...validRoute, geometry: { coordinates: [{ lat: 91, lng: 121 }] } }],
     ['too few coordinates', { ...validRoute, geometry: { coordinates: [validRoute.geometry.coordinates[0]] } }],
   ])('rejects %s', async (_name, route) => {
-    const response = await POST(request({ route }), { params: { id: validRoute.id } })
+    const response = await POST(request({ route }), { params: Promise.resolve({ id: validRoute.id }) })
 
     expect(response.status).toBe(400)
     expect(await response.json()).toEqual({ error: 'Invalid route data' })
@@ -104,7 +104,7 @@ describe('POST /api/routes/traffic-analysis/[id]', () => {
   })
 
   it('rejects a route id that does not match the request path', async () => {
-    const response = await POST(request(), { params: { id: 'different-route' } })
+    const response = await POST(request(), { params: Promise.resolve({ id: 'different-route' }) })
 
     expect(response.status).toBe(400)
     expect(await response.json()).toEqual({ error: 'Route id does not match request path' })
@@ -113,7 +113,7 @@ describe('POST /api/routes/traffic-analysis/[id]', () => {
 
   it('rejects an oversized request before reading the body', async () => {
     const nextRequest = request(undefined, 300_000)
-    const response = await POST(nextRequest, { params: { id: validRoute.id } })
+    const response = await POST(nextRequest, { params: Promise.resolve({ id: validRoute.id }) })
 
     expect(response.status).toBe(413)
     expect(await response.json()).toEqual({ error: 'Request body too large' })
@@ -124,7 +124,7 @@ describe('POST /api/routes/traffic-analysis/[id]', () => {
   it('returns a safe 500 when traffic analysis fails', async () => {
     mockedAnalyzer.mockRejectedValueOnce(new Error('TOMTOM_SECRET_LEAK'))
 
-    const response = await POST(request(), { params: { id: validRoute.id } })
+    const response = await POST(request(), { params: Promise.resolve({ id: validRoute.id }) })
 
     expect(response.status).toBe(500)
     expect(await response.json()).toEqual({ error: 'Failed to get traffic analysis' })
@@ -142,11 +142,11 @@ describe('POST /api/routes/traffic-analysis/[id]', () => {
 
   it('rate limits repeated anonymous calls before reaching the paid analyzer', async () => {
     for (let i = 0; i < 12; i++) {
-      await POST(request(), { params: { id: validRoute.id } })
+      await POST(request(), { params: Promise.resolve({ id: validRoute.id }) })
     }
     mockedAnalyzer.mockClear()
 
-    const response = await POST(request(), { params: { id: validRoute.id } })
+    const response = await POST(request(), { params: Promise.resolve({ id: validRoute.id }) })
 
     expect(response.status).toBe(429)
     expect(response.headers.get('Retry-After')).toBeTruthy()
