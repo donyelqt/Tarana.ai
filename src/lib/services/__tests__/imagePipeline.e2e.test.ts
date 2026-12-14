@@ -18,7 +18,15 @@ function unsplashHit() {
   return {
     ok: true,
     status: 200,
-    json: async () => ({ results: [{ urls: { regular: UNSPLASH_URL } }] }),
+    json: async () => ({
+      results: [
+        {
+          description: 'Rizal Park (Luneta) in Manila',
+          alt_description: 'Luneta Park',
+          urls: { regular: UNSPLASH_URL },
+        },
+      ],
+    }),
   };
 }
 

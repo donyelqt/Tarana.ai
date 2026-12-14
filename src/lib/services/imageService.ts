@@ -152,6 +152,20 @@ const WIKIMEDIA_FILE_OVERRIDES: Record<string, string> = {
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Manila_Central_University%2C_Caloocan%2C_Mar_2024_%281%29.jpg/960px-Manila_Central_University%2C_Caloocan%2C_Mar_2024_%281%29.jpg",
 };
 
+function isRelevantToTitle(
+  title: string,
+  ...descriptions: (string | null | undefined)[]
+): boolean {
+  const words = title
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4)
+  if (words.length === 0) return true
+  const haystack = descriptions.filter((d): d is string => typeof d === 'string').join(' ').toLowerCase()
+  if (!haystack) return false
+  return words.some((w) => haystack.includes(w))
+}
+
 async function fetchUnsplashPhoto(place: PlaceInput): Promise<string | null> {
   const key = getUnsplashKey()
   if (!key) {
@@ -169,10 +183,21 @@ async function fetchUnsplashPhoto(place: PlaceInput): Promise<string | null> {
       console.warn(`🖼️ Tier2b Unsplash: miss "${place.title}" (http-${res.status}${res.status === 403 ? ' rate-limited-or-forbidden' : ''})`)
       return null
     }
-    const data = (await res.json()) as { results?: Array<{ urls?: { regular?: string; small?: string } }> }
-    const hit = data.results?.[0]?.urls?.regular || data.results?.[0]?.urls?.small || null
+    const data = (await res.json()) as {
+      results?: Array<{
+        description?: string | null
+        alt_description?: string | null
+        urls?: { regular?: string; small?: string }
+      }>
+    }
+    const top = data.results?.[0]
+    const hit = top?.urls?.regular || top?.urls?.small || null
     if (!hit) {
       console.log(`🖼️ Tier2b Unsplash: miss "${place.title}" (empty: no results for query)`)
+      return null
+    }
+    if (!isRelevantToTitle(place.title, top?.description, top?.alt_description)) {
+      console.log(`🖼️ Tier2b Unsplash: miss "${place.title}" (unrelated-photo)`)
       return null
     }
     if (!isRenderableImageUrl(hit)) {
