@@ -102,3 +102,38 @@ describe('usePlanMode request body', () => {
     expect(generateItineraryMock.mock.calls[0][1]).toBeNull()
   })
 })
+
+describe('usePlanMode generation lifecycle', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    generateItineraryMock.mockResolvedValue(undefined)
+  })
+
+  it('ignores a second generate while the first is still fetching weather', async () => {
+    let resolveWeather!: (value: unknown) => void
+    fetchWeatherMock.mockReturnValueOnce(new Promise((resolve) => { resolveWeather = resolve }))
+    const { result } = renderHook(() => usePlanMode())
+
+    let first!: Promise<void>
+    act(() => { first = result.current.generate(formData) })
+    await act(async () => { await result.current.generate(formData) })
+    await act(async () => { resolveWeather(clearWeather); await first })
+
+    expect(generateItineraryMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not generate after the plan is cleared during the weather fetch', async () => {
+    let resolveWeather!: (value: unknown) => void
+    fetchWeatherMock.mockReturnValueOnce(new Promise((resolve) => { resolveWeather = resolve }))
+    const { result } = renderHook(() => usePlanMode())
+
+    let pending!: Promise<void>
+    act(() => { pending = result.current.generate(formData) })
+    act(() => { result.current.clearPlan() })
+    await act(async () => { resolveWeather(clearWeather); await pending })
+
+    expect(generateItineraryMock).not.toHaveBeenCalled()
+    expect(result.current.formSnapshot).toBeNull()
+    expect(result.current.isGenerating).toBe(false)
+  })
+})
