@@ -102,7 +102,7 @@ export async function getTouristPois(
   if (!isTargetCityId(cityId)) return [];
 
   const target = Math.min(Math.max(limit, 1), TOURIST_POI_TARGET);
-  const cached = await deps.readFresh(cityId, target);
+  const cached = selectTouristPois(await deps.readFresh(cityId, target), cityId, target);
   if (cached.length >= target) return cached.slice(0, target);
 
   const city = getCityConfig(cityId);
