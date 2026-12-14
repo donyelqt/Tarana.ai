@@ -4,6 +4,15 @@ import { extractJson } from "./jsonUtils";
 import { isCurrentlyPeakHours } from "@/lib/traffic";
 import { supabaseAdmin } from "@/lib/data/supabaseAdmin";
 import { logger } from "@/lib/observability/logger";
+import { curatedImageFor } from "@/lib/services/imageService";
+import type { CityId } from "@/lib/data/cityConfig";
+
+function resolveCuratedCityId(itinerary: any): CityId | undefined {
+  const declared = itinerary?.searchMetadata?.cityId ?? itinerary?.cityId;
+  if (typeof declared === 'string') return declared as CityId;
+  const haystack = `${itinerary?.title ?? ''} ${itinerary?.subtitle ?? ''}`.toLowerCase();
+  return haystack.includes('baguio') ? 'baguio' : undefined;
+}
 
 
 function cloneAllowedActivity(activity: any) {
@@ -455,8 +464,10 @@ export function organizeItineraryByDays(it: any, days: number | null, serverAllo
         : typeof allowed?.image === 'object' && allowed?.image !== null && typeof (allowed.image as any).src === 'string'
           ? (allowed.image as any).src
           : null;
-      if (serverImage) {
-        activity.image = allowed.image;
+      const curated = curatedImageFor(activity.title, resolveCuratedCityId(it));
+      const finalImage = serverImage ?? curated ?? null;
+      if (finalImage) {
+        activity.image = finalImage;
       } else {
         activity.image = '/images/taranaai.png';
       }

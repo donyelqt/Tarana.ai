@@ -30,14 +30,50 @@ type PlaceInput = {
   placeId?: string
 }
 
-function curatedImageFor(title: string, cityId?: CityId): string | undefined {
+function normalizeForCuratedMatch(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+export function curatedImageFor(title: string, cityId?: CityId): string | undefined {
   if (cityId !== 'baguio') return undefined
   if (!title) return undefined
   const direct = CURATED_IMAGE_MAP[title]
   if (direct) return direct
+
   const stripped = title.replace(/,\s*[^,]+$/, '').trim()
-  if (stripped && stripped !== title) return CURATED_IMAGE_MAP[stripped]
-  return undefined
+  if (stripped && stripped !== title && CURATED_IMAGE_MAP[stripped]) return CURATED_IMAGE_MAP[stripped]
+
+  const entries = Object.entries(CURATED_IMAGE_MAP).map(([key, value]) => ({
+    key: normalizeForCuratedMatch(key),
+    value,
+  }))
+
+  const needle = normalizeForCuratedMatch(title)
+  if (!needle) return undefined
+
+  const exact = entries.find((entry) => entry.key === needle)
+  if (exact) return exact.value
+
+  const strippedNeedle = needle.replace(/^[a-z0-9 ]+?\s+(?:at|in|to|of)\s+/u, '')
+  const candidates = [needle, strippedNeedle].filter(Boolean)
+  for (const candidate of candidates) {
+    const containment = entries.find(
+      (entry) =>
+        (candidate.includes(entry.key) || entry.key.includes(candidate)) &&
+        Math.abs(entry.key.length - candidate.length) <= Math.max(4, candidate.length * 0.5)
+    )
+    if (containment) return containment.value
+  }
+
+  const fuzzy = entries.find(
+    (entry) =>
+      entry.key.split(' ').filter((token) => token.length > 3 && needle.includes(token)).length >= 2 &&
+      entry.key === strippedNeedle
+  )
+  return fuzzy?.value
 }
 type CachedEntry = { url: string; expiry: number }
 
