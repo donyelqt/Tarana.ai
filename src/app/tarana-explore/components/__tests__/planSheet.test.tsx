@@ -128,6 +128,42 @@ describe('PlanSheet', () => {
     expect(sessionRow).toHaveTextContent(/no location/i)
   })
 
+  it('expands a stop to show its description on click, and collapses on second click', async () => {
+    const user = userEvent.setup()
+    setup()
+
+    expect(screen.queryByText('Lakeside walk')).not.toBeInTheDocument()
+    const row = screen.getByRole('button', { name: /burnham park/i })
+    expect(row).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(row)
+    expect(screen.getByText('Lakeside walk')).toBeInTheDocument()
+    expect(row).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(row)
+    expect(screen.queryByText('Lakeside walk')).not.toBeInTheDocument()
+  })
+
+  it('shows the stop photo and tags in the expanded detail', async () => {
+    const user = userEvent.setup()
+    setup({
+      itinerary: {
+        ...itinerary,
+        items: itinerary.items.map((item, itemIndex) =>
+          itemIndex === 0
+            ? { ...item, activities: item.activities.map((a, actIndex) => actIndex === 0 ? { ...a, image: '/images/burnham-park.jpg' } : a) }
+            : item,
+        ),
+      },
+    })
+
+    await user.click(screen.getByRole('button', { name: /burnham park/i }))
+
+    const photo = screen.getByAltText('Burnham Park')
+    expect(photo.getAttribute('src')).toContain('burnham-park')
+    expect(screen.getByText('Park')).toBeInTheDocument()
+  })
+
   it('resolves every stop of the selected day through the callback', () => {
     const resolveCoordinates = jest.fn(resolvedFor)
     setup({ resolveCoordinates })
