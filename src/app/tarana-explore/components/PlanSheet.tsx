@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
-import { MapPinOff, X, Minus, MapPin, ChevronDown } from 'lucide-react'
+import { MapPinOff, X, Minus, MapPin, ChevronDown, Info } from 'lucide-react'
 import type { StopCoordinates } from '../lib/resolveStopCoordinates'
 import type { ItineraryData } from '@/app/itinerary-generator/types'
 
@@ -174,8 +174,8 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
                 onClick={() => onDayChange(index)}
                 className={
                   index === currentIndex
-                    ? 'rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white'
-                    : 'rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600 hover:border-blue-300 hover:text-blue-600'
+                    ? 'rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/25'
+                    : 'rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600 hover:border-blue-300 hover:text-blue-700'
                 }
               >
                 {label}
@@ -186,7 +186,9 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
 
 
         {stops.length > 0 && (stops.some((s) => !s.coordinates) || stops.length > 12) ? (
-          <div className="border-b border-gray-100 px-4 py-2 text-xs text-gray-500">
+          <div className="flex items-start gap-2 border-b border-gray-100 px-4 py-2.5 text-xs text-gray-500">
+            <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gray-400" aria-hidden="true" />
+            <span className="min-w-0">
             {(() => {
               const unplaced = stops.filter((s) => !s.coordinates).length
               return unplaced > 0
@@ -194,6 +196,7 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
                 : null
             })()}
             {stops.length > 12 ? ' Only the first 12 stops can be routed on the map.' : ''}
+            </span>
           </div>
         ) : null}
         <ol className="max-h-56 overflow-y-auto px-4 py-2">
@@ -237,21 +240,21 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
                 </div>
 
                 {expanded ? (
-                  <div className="ml-8 mt-2 flex flex-col gap-2">
+                  <div className="ml-5 mt-2 flex flex-col gap-2 border-l border-gray-200 pl-3">
                     {stop.imageSrc ? (
                       <Image
                         src={stop.imageSrc}
                         alt={stop.title}
                         width={240}
                         height={140}
-                        className="h-28 w-full rounded-lg object-cover"
+                        className="h-28 w-full rounded-lg object-cover ring-1 ring-gray-200"
                       />
                     ) : null}
                     {stop.desc ? <p className="text-xs leading-relaxed text-gray-600">{stop.desc}</p> : null}
                     {stop.tags.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
                         {stop.tags.map((tag) => (
-                          <span key={tag} className="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">
+                          <span key={tag} className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600 ring-1 ring-inset ring-gray-300/70">
                             {tag}
                           </span>
                         ))}
