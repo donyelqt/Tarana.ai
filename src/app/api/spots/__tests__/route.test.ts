@@ -440,4 +440,23 @@ describe('GET /api/spots', () => {
       nowSpy.mockRestore();
     }
   });
+
+  it('drops placeholder and non-place photos for non-Baguio cities', async () => {
+    touristPoiMock.mockResolvedValue([
+      poiResult('Al Ray De Carlos', 14.59, 120.98),
+      poiResult('National Museum', 14.59, 120.98),
+    ]);
+    enrichMock.mockImplementation(async (acts: { title: string }[]) =>
+      acts.map((a) => ({
+        ...a,
+        image: a.title === 'Al Ray De Carlos' ? 'https://api.tomtom.com/map/comingsoon' : null,
+      }))
+    );
+
+    const body = await (await get('manila')).json();
+    const spots = body.spots as { name: string; image?: unknown }[];
+
+    expect(spots.map((s) => s.name)).toContain('National Museum');
+    expect(spots.find((s) => s.name === 'Al Ray De Carlos')?.image).toBeNull();
+  });
 });

@@ -224,7 +224,7 @@ export async function GET(request: Request) {
     await Promise.all(
       head.map(async (s, i) => {
         const img = withImages[i]?.image;
-        if (typeof img === 'string' && img) s.image = img;
+        if (typeof img === 'string' && img && isRealPhoto(img)) s.image = img;
         try {
           const t = await tomtomTrafficService.getLocationTrafficData(
             s.lat as number,
