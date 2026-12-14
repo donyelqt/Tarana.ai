@@ -1,6 +1,7 @@
 
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import DynamicIsland from '../DynamicIsland'
 
 jest.mock('framer-motion', () => {
@@ -71,5 +72,33 @@ describe('DynamicIsland clipping', () => {
     )
     expect(screen.getByRole('button', { name: 'Clear to' })).toBeInTheDocument()
     expect(screen.getByTestId('island-content').parentElement).toHaveStyle({ pointerEvents: 'auto' })
+  })
+
+  it('makes collapsed content inert so invisible controls cannot be clicked or tabbed to', () => {
+    const onHiddenClick = jest.fn()
+    render(
+      <DynamicIsland expanded={false} compact={<span>Plan a trip</span>}>
+        <div data-testid="island-content">
+          <div className="pointer-events-auto">
+            <button type="button" onClick={onHiddenClick}>Start date</button>
+          </div>
+        </div>
+      </DynamicIsland>,
+    )
+
+    const contentWrapper = screen.getByTestId('island-content').parentElement as HTMLElement
+    expect(contentWrapper.hasAttribute('inert')).toBe(true)
+    expect(islandShell()).toHaveStyle({ overflow: 'hidden' })
+    expect(screen.getByRole('button', { name: 'Start date' }).closest('[inert]')).not.toBeNull()
+  })
+
+  it('removes inert when expanded so controls work again', () => {
+    render(
+      <DynamicIsland expanded compact={<span>Plan a trip</span>}>
+        <div data-testid="island-content">form</div>
+      </DynamicIsland>,
+    )
+    const contentWrapper = screen.getByTestId('island-content').parentElement as HTMLElement
+    expect(contentWrapper.hasAttribute('inert')).toBe(false)
   })
 })
