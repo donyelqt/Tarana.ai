@@ -94,13 +94,16 @@ describe('resolveStopCoordinates', () => {
     expect(s.scopedSearch).toHaveBeenCalledTimes(1)
   })
 
-  it('caches a miss too — a title that did not resolve will not on a retry', async () => {
-    const s = sources({ scopedSearch: jest.fn(async () => null) })
+  it('retries a miss instead of caching null for the session', async () => {
+    const provider = jest.fn(async (): Promise<{ lat: number; lon: number } | null> => null)
+    const s = sources({ scopedSearch: provider })
 
     await resolveStopCoordinates('Missing Place', opts('baguio', s))
-    await resolveStopCoordinates('Missing Place', opts('baguio', s))
+    provider.mockResolvedValueOnce({ lat: 16.4, lon: 120.6 })
+    const second = await resolveStopCoordinates('Missing Place', opts('baguio', s))
 
-    expect(s.scopedSearch).toHaveBeenCalledTimes(1)
+    expect(provider).toHaveBeenCalledTimes(2)
+    expect(second).toEqual({ lat: 16.4, lon: 120.6 })
   })
 
   it('keeps cache entries separate per city', async () => {
@@ -111,5 +114,20 @@ describe('resolveStopCoordinates', () => {
 
     expect(inManila).toEqual(manila)
     expect(inBaguio).toEqual(baguio)
+  })
+
+  it('shares one provider call between concurrent lookups of the same title', async () => {
+    let resolveProvider!: (value: { lat: number; lon: number }) => void
+    const provider = jest.fn(() => new Promise<{ lat: number; lon: number }>((resolve) => { resolveProvider = resolve }))
+    const s = sources({ scopedSearch: provider })
+
+    const first = resolveStopCoordinates('Concurrent Place', opts('baguio', s))
+    const second = resolveStopCoordinates('Concurrent Place', opts('baguio', s))
+    resolveProvider({ lat: 16.4, lon: 120.6 })
+    const [a, b] = await Promise.all([first, second])
+
+    expect(provider).toHaveBeenCalledTimes(1)
+    expect(a).toEqual({ lat: 16.4, lon: 120.6 })
+    expect(b).toEqual({ lat: 16.4, lon: 120.6 })
   })
 })
