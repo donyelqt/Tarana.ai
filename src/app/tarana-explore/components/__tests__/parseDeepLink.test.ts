@@ -60,4 +60,9 @@ describe('parseDeepLink', () => {
     expect(destination).not.toBeNull()
     expect(preview).toEqual({ traffic: null, image: null })
   })
+
+  it('rejects coordinates outside the valid latitude and longitude ranges', () => {
+    expect(parseDeepLink(params('to=X&toLat=999&toLon=120')).destination).toBeNull()
+    expect(parseDeepLink(params('to=X&toLat=16&toLon=-999')).destination).toBeNull()
+  })
 })

@@ -71,7 +71,7 @@ export function parseDeepLink(params: URLSearchParams): {
   if (!name || params.get('toLat') === null || params.get('toLon') === null) {
     return { destination: null, preview: null }
   }
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { destination: null, preview: null }
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return { destination: null, preview: null }
 
   
   const rawTraffic = params.get('traffic')
@@ -219,6 +219,8 @@ const ExploreMapView: React.FC = () => {
       
       
       handleDismissPreview()
+      clear()
+      setPlanRoute(null)
     } else {
       
       
@@ -353,7 +355,7 @@ const ExploreMapView: React.FC = () => {
 
       {}
       {state.error && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-40 bg-red-600 text-white px-4 py-2 rounded-full shadow-lg text-sm font-medium">
+        <div role="alert" className="absolute top-20 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] bg-red-600 text-white px-4 py-2 rounded-full shadow-lg text-sm font-medium text-center">
           {state.error}
         </div>
       )}
