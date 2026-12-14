@@ -31,7 +31,6 @@ const DynamicIsland: React.FC<DynamicIslandProps> = ({
   const contentRef = useRef<HTMLDivElement>(null)
   const [availW, setAvailW] = useState(maxWidth)
   const [contentH, setContentH] = useState(COMPACT_HEIGHT)
-  const [clip, setClip] = useState(true)
 
   useLayoutEffect(() => {
     const recompute = () => {
@@ -65,12 +64,10 @@ const DynamicIsland: React.FC<DynamicIslandProps> = ({
         borderRadius: expanded ? 28 : 9999,
       }}
       transition={DI_SPRING}
-      onAnimationStart={() => setClip(true)}
-      onAnimationComplete={() => setClip(false)}
       className="relative mx-auto"
       style={{
         borderRadius: 9999,
-        overflow: expanded ? "visible" : clip ? "hidden" : "visible",
+        overflow: expanded ? "visible" : "hidden",
         background: "rgba(255,255,255,0.92)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
@@ -80,7 +77,7 @@ const DynamicIsland: React.FC<DynamicIslandProps> = ({
     >
       {}
       <div
-        ref={contentRef}
+        inert={!expanded}
         style={{
           width: availW,
           boxSizing: "border-box",
