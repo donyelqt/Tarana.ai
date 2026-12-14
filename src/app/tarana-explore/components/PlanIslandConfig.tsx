@@ -26,6 +26,22 @@ export interface PlanIslandConfigProps {
 
 export const PLAN_DATE_FORMAT = 'MMM d, yyyy'
 
+const FIELD_LABEL = 'mb-1.5 text-xs font-medium text-gray-500'
+const FOCUS_RING = 'focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
+const TOGGLE_TRANSITION =
+  'transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out motion-reduce:transition-none'
+const TOGGLE_BASE = [
+  'rounded-lg border bg-white border-gray-200 text-gray-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-[0.97] focus-visible:active:scale-100 motion-reduce:active:scale-100',
+  TOGGLE_TRANSITION,
+  FOCUS_RING,
+].join(' ')
+const TOGGLE_SELECTED =
+  'bg-gradient-to-b from-blue-700 to-blue-600 border-blue-600 text-white shadow-sm shadow-blue-700/25'
+const TRIGGER = [
+  'h-9 justify-start gap-2 rounded-xl border-gray-300 bg-white px-3 text-sm font-normal text-gray-700 hover:bg-gray-100',
+  FOCUS_RING,
+].join(' ')
+
 const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
   onSubmit,
   isGenerating,
@@ -95,7 +111,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
     <div className="pointer-events-auto">
       {}
       <div className="px-3 pt-2 pb-1">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+        <div className={cn(FIELD_LABEL)}>
           Destination
         </div>
         <div
@@ -113,10 +129,8 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
                 onClick={() => setPillKey(pill.key)}
                 title={`${pill.label} — ${pill.sublabel}`}
                 className={cn(
-                  'flex flex-col items-center justify-center rounded-lg border py-1.5 px-1 transition-colors',
-                  isSelected
-                    ? 'bg-gradient-to-b from-blue-700 to-blue-500 text-white border-blue-500'
-                    : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300 hover:text-blue-600'
+                  isSelected ? TOGGLE_SELECTED : TOGGLE_BASE,
+                  'flex flex-col items-center justify-center py-1.5 px-1'
                 )}
               >
                 <pill.Icon className={cn('h-4 w-4', isSelected ? 'text-white' : 'text-gray-400')} aria-hidden="true" />
@@ -131,7 +145,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
 
       {}
       <div className="px-3 py-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+        <div className={cn(FIELD_LABEL)}>
           Budget Range
         </div>
         <Popover open={openBudget} onOpenChange={setOpenBudget}>
@@ -141,7 +155,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               aria-expanded={openBudget}
               aria-haspopup="dialog"
               aria-label="Budget range"
-              className="w-full flex items-center justify-between text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white outline-none focus:border-blue-400"
+              className={cn(TRIGGER, 'w-full justify-between')}
             >
               <span className={budget ? 'text-gray-900' : 'text-gray-400'}>
                 {budget || 'Select budget range'}
@@ -162,6 +176,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
                 aria-pressed={budget === option}
                 className={cn(
                   'w-full text-left text-sm px-3 py-2 rounded-md hover:bg-blue-50',
+                  FOCUS_RING,
                   budget === option && 'bg-blue-50 text-blue-700 font-medium'
                 )}
               >
@@ -174,7 +189,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
 
       {}
       <div className="px-3 pb-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+        <div className={cn(FIELD_LABEL)}>
           Number of Pax
         </div>
         <div role="group" aria-label="Number of pax" className="grid grid-cols-4 gap-1.5">
@@ -184,12 +199,10 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               type="button"
               aria-pressed={pax === opt}
               onClick={() => setPax(opt)}
-              className={cn(
-                'rounded-lg border py-1.5 text-xs font-medium transition-colors',
-                pax === opt
-                  ? 'bg-gradient-to-b from-blue-700 to-blue-500 text-white border-blue-500'
-                  : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'
-              )}
+className={cn(
+                  pax === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
+                  'py-1.5 text-xs font-medium'
+                )}
             >
               {opt}
             </button>
@@ -199,7 +212,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
 
       {}
       <div className="px-3 pb-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+        <div className={cn(FIELD_LABEL)}>
           Duration
         </div>
         <div role="group" aria-label="Duration" className="grid grid-cols-4 gap-1.5">
@@ -209,12 +222,10 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               type="button"
               aria-pressed={duration === opt}
               onClick={() => setDuration(opt)}
-              className={cn(
-                'rounded-lg border py-1.5 text-xs font-medium transition-colors',
-                duration === opt
-                  ? 'bg-gradient-to-b from-blue-700 to-blue-500 text-white border-blue-500'
-                  : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'
-              )}
+className={cn(
+                  duration === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
+                  'py-1.5 text-xs font-medium'
+                )}
             >
               {opt}
             </button>
@@ -225,7 +236,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
 
       {}
       <div className="px-3 pb-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+        <div className={cn(FIELD_LABEL)}>
           Travel Dates
         </div>
         <div className="flex gap-1.5">
@@ -234,14 +245,14 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
             date={startDate}
             setDate={setStartDate}
             placeholder="Start date"
-            className="w-[150px] min-w-0"
+            className={cn(TRIGGER, 'w-[calc(50%-3px)] min-w-0 justify-between gap-2 font-normal')}
             dateFormat={PLAN_DATE_FORMAT}
           />
           <DatePicker
             date={endDate}
             setDate={setEndDate}
             placeholder="End date"
-            className="w-[150px] min-w-0"
+            className={cn(TRIGGER, 'w-[calc(50%-3px)] min-w-0 justify-between gap-2 font-normal')}
             dateFormat={PLAN_DATE_FORMAT}
           />
         </div>
@@ -250,7 +261,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
 
       {}
       <div className="px-3 py-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+        <div className={cn(FIELD_LABEL)}>
           Travel Interests
         </div>
         <div role="group" aria-label="Travel interests" className="grid grid-cols-2 gap-1.5">
@@ -261,10 +272,8 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               aria-pressed={selectedInterests.includes(label)}
               onClick={() => toggleInterest(label)}
               className={cn(
-                'rounded-lg border py-1.5 px-2 text-xs font-medium transition-colors truncate',
-                selectedInterests.includes(label)
-                  ? 'bg-gradient-to-b from-blue-700 to-blue-500 text-white border-blue-500'
-                  : 'bg-white border-gray-200 text-gray-600 hover:border-blue-300'
+                selectedInterests.includes(label) ? TOGGLE_SELECTED : TOGGLE_BASE,
+                'py-1.5 px-2 text-xs font-medium truncate min-h-8 active:scale-[0.97]'
               )}
             >
               {label}
@@ -279,7 +288,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
           type="button"
           onClick={submit}
           disabled={!canSubmit}
-          className="w-full flex items-center justify-center gap-2 bg-gradient-to-b from-blue-700 to-blue-500 hover:to-blue-700 disabled:bg-none disabled:bg-gray-200 disabled:text-gray-400 text-white font-medium text-sm py-2.5 rounded-xl transition-colors"
+          className="w-full flex items-center justify-center gap-2 bg-gradient-to-b from-blue-700 to-blue-500 hover:to-blue-700 disabled:bg-none disabled:bg-gray-200 disabled:text-gray-400 text-white font-medium text-sm py-2.5 rounded-xl active:scale-[0.97] focus-visible:active:scale-100 motion-reduce:active:scale-100 motion-reduce:transition-none disabled:active:scale-100 transition-[transform,background-color] duration-150 ease-out"
         >
           {isGenerating ? (
             <>
