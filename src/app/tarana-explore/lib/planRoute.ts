@@ -1,9 +1,13 @@
 import type { ItineraryData } from '@/app/itinerary-generator/types'
 import type { LocationPoint, RoutePreferences, RouteRequest } from '@/types/route-optimization'
+import { toSafeStopImageSrc } from './stopImage'
 
 export interface PlanStop {
   title: string
   time: string
+  imageSrc?: string | null
+  desc?: string
+  tags?: string[]
   coordinates: { lat: number; lon: number } | null
 }
 
@@ -26,14 +30,20 @@ export function listPlanDays(itinerary: ItineraryData | null): string[] {
 export function collectPlanStops(
   itinerary: ItineraryData | null,
   day: string
-): Array<{ title: string; time: string }> {
+): Array<{ title: string; time: string; imageSrc: string | null; desc: string; tags: string[] }> {
   if (!itinerary?.items?.length) return []
-  const stops: Array<{ title: string; time: string }> = []
+  const stops: Array<{ title: string; time: string; imageSrc: string | null; desc: string; tags: string[] }> = []
   for (const item of itinerary.items) {
     if (dayKey(item.period) !== day) continue
     for (const activity of item.activities ?? []) {
       if (!activity?.title) continue
-      stops.push({ title: activity.title, time: activity.time ?? '' })
+      stops.push({
+        title: activity.title,
+        time: activity.time ?? '',
+        imageSrc: toSafeStopImageSrc(activity.image),
+        desc: activity.desc ?? '',
+        tags: activity.tags ?? [],
+      })
     }
   }
   return stops
@@ -47,6 +57,9 @@ function toPoint(stop: PlanStop, index: number): LocationPoint {
     lat: stop.coordinates!.lat,
     lng: stop.coordinates!.lon,
     category: 'Stop',
+    imageSrc: stop.imageSrc ?? null,
+    desc: stop.desc ?? '',
+    tags: stop.tags ?? [],
   }
 }
 

@@ -148,6 +148,9 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
             lat: point.lat,
             lng: point.lon,
             category: 'Stop',
+            imageSrc: stop.imageSrc,
+            desc: stop.desc,
+            tags: stop.tags,
           }
         })
         .filter((p): p is LocationPoint => p !== null)

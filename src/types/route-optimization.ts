@@ -12,6 +12,9 @@ export interface LocationPoint extends Coordinates {
   category?: string;
   placeId?: string;
   poiType?: string;
+  imageSrc?: string | null;
+  desc?: string;
+  tags?: string[];
 }
 
 export interface BoundingBox {
