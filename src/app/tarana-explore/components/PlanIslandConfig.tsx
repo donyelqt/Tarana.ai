@@ -31,14 +31,14 @@ const FOCUS_RING = 'focus-visible:ring-2 focus-visible:ring-blue-500 focus-visib
 const TOGGLE_TRANSITION =
   'transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out motion-reduce:transition-none'
 const TOGGLE_BASE = [
-  'rounded-lg border bg-white border-gray-200 text-gray-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-[0.97] focus-visible:active:scale-100 motion-reduce:active:scale-100',
+  'rounded-lg border bg-white border-gray-200 text-gray-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 active:scale-[0.97] focus-visible:active:scale-100 motion-reduce:active:scale-100',
   TOGGLE_TRANSITION,
   FOCUS_RING,
 ].join(' ')
 const TOGGLE_SELECTED =
   'bg-gradient-to-b from-blue-700 to-blue-600 border-blue-600 text-white shadow-sm shadow-blue-700/25'
 const TRIGGER = [
-  'h-9 justify-start gap-2 rounded-xl border-gray-300 bg-white px-3 text-sm font-normal text-gray-700 hover:bg-gray-100',
+  'h-9 justify-start gap-2 rounded-lg border-gray-300 bg-white px-3 text-sm font-normal text-gray-700 hover:bg-gray-100',
   FOCUS_RING,
 ].join(' ')
 
@@ -200,9 +200,9 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               aria-pressed={pax === opt}
               onClick={() => setPax(opt)}
 className={cn(
-                  pax === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
-                  'py-1.5 text-xs font-medium'
-                )}
+                pax === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
+                'py-1.5 text-xs font-medium'
+              )}
             >
               {opt}
             </button>
@@ -223,9 +223,9 @@ className={cn(
               aria-pressed={duration === opt}
               onClick={() => setDuration(opt)}
 className={cn(
-                  duration === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
-                  'py-1.5 text-xs font-medium'
-                )}
+                duration === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
+                'py-1.5 text-xs font-medium'
+              )}
             >
               {opt}
             </button>
