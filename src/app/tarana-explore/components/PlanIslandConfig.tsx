@@ -37,11 +37,6 @@ const TOGGLE_BASE = [
 ].join(' ')
 const TOGGLE_SELECTED =
   'bg-gradient-to-b from-blue-700 to-blue-600 border-blue-600 text-white shadow-sm shadow-blue-700/25'
-const TRIGGER = [
-  'h-9 justify-start gap-2 rounded-lg border-gray-300 bg-white px-3 text-sm font-normal text-gray-700 hover:bg-gray-100',
-  FOCUS_RING,
-].join(' ')
-
 const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
   onSubmit,
   isGenerating,
@@ -155,7 +150,10 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               aria-expanded={openBudget}
               aria-haspopup="dialog"
               aria-label="Budget range"
-              className={cn(TRIGGER, 'w-full justify-between')}
+              className={cn(
+                'w-full flex items-center justify-between text-sm px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100',
+                FOCUS_RING
+              )}
             >
               <span className={budget ? 'text-gray-900' : 'text-gray-400'}>
                 {budget || 'Select budget range'}
@@ -245,14 +243,24 @@ className={cn(
             date={startDate}
             setDate={setStartDate}
             placeholder="Start date"
-            className={cn(TRIGGER, 'w-[calc(50%-3px)] min-w-0 justify-between gap-2 font-normal')}
+            className={
+              cn(
+                'w-[150px] min-w-0 rounded-lg border-gray-200 text-sm font-normal hover:bg-gray-100',
+                FOCUS_RING
+              )
+            }
             dateFormat={PLAN_DATE_FORMAT}
           />
           <DatePicker
             date={endDate}
             setDate={setEndDate}
             placeholder="End date"
-            className={cn(TRIGGER, 'w-[calc(50%-3px)] min-w-0 justify-between gap-2 font-normal')}
+            className={
+              cn(
+                'w-[150px] min-w-0 rounded-lg border-gray-200 text-sm font-normal hover:bg-gray-100',
+                FOCUS_RING
+              )
+            }
             dateFormat={PLAN_DATE_FORMAT}
           />
         </div>
