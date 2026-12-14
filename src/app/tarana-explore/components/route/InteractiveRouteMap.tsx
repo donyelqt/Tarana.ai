@@ -6,6 +6,7 @@ import { createTomTomMap, getTomTomSDKStatus, resetTomTomService, changeMapStyle
 import RouteAnalysisLoader from './RouteAnalysisLoader';
 import { resolveCameraTarget, applyCameraTarget } from './cameraTarget';
 import { Loader2 } from 'lucide-react';
+import { escapeHtml } from '../../lib/escapeHtml';
 
 interface InteractiveRouteMapProps {
   initialCenter?: [number, number] | null;
@@ -468,13 +469,13 @@ export default function InteractiveRouteMap({
                     font-weight: 500;
                     margin-bottom: 6px;
                     line-height: 1.4;
-                  ">${origin.name || 'Origin'}</div>
+                  ">${escapeHtml(origin.name || 'Origin')}</div>
                   <div style="
                     font-size: 13px;
                     color: #6b7280;
                     line-height: 1.3;
                     opacity: 0.8;
-                  ">${origin.address || 'Starting location'}</div>
+                  ">${escapeHtml(origin.address || 'Starting location')}</div>
                 </div>
               </div>
             `))
@@ -586,13 +587,13 @@ export default function InteractiveRouteMap({
                     font-weight: 500;
                     margin-bottom: 6px;
                     line-height: 1.4;
-                  ">${destination.name || 'Destination'}</div>
+                  ">${escapeHtml(destination.name || 'Destination')}</div>
                   <div style="
                     font-size: 13px;
                     color: #6b7280;
                     line-height: 1.3;
                     opacity: 0.8;
-                  ">${destination.address || 'End location'}</div>
+                  ">${escapeHtml(destination.address || 'End location')}</div>
                 </div>
               </div>
             `))
@@ -713,13 +714,13 @@ export default function InteractiveRouteMap({
                     font-weight: 500;
                     margin-bottom: 5px;
                     line-height: 1.4;
-                  ">${waypoint.name || `Stop ${index + 1}`}</div>
+                  ">${escapeHtml(waypoint.name || `Stop ${index + 1}`)}</div>
                   <div style="
                     font-size: 12px;
                     color: #6b7280;
                     line-height: 1.3;
                     opacity: 0.8;
-                  ">${waypoint.address || `Waypoint ${index + 1}`}</div>
+                  ">${escapeHtml(waypoint.address || `Waypoint ${index + 1}`)}</div>
                 </div>
               </div>
             `))
@@ -904,7 +905,7 @@ export default function InteractiveRouteMap({
       }
     }
     plottedRouteCountRef.current = alternativeRoutes.length;
-  }, [currentRoute?.id, alternativeRoutes.map(r => r.id).join(','), origin?.lat, origin?.lng, destination?.lat, destination?.lng, waypoints.length, isMapLoaded, planMode]);
+  }, [currentRoute?.id, alternativeRoutes.map(r => r.id).join(','), origin?.lat, origin?.lng, destination?.lat, destination?.lng, waypoints.map(w => `${w.lat},${w.lng},${w.name}`).join(';'), isMapLoaded, planMode, currentMapStyle]);
 
 
   if (mapError) {
