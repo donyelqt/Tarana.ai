@@ -32,12 +32,12 @@ const initialState: RouteCalculationState = {
 
 export function useRouteCalculation() {
   const [state, setState] = useState<RouteCalculationState>(initialState)
-  const abortRef = useRef<NodeJS.Timeout | null>(null)
+  const sequenceRef = useRef(0)
   const stateRef = useRef(state)
   stateRef.current = state
 
   const calculate = useCallback(async (request: RouteRequest) => {
-    if (!request.origin || !request.destination) return
+    const sequence = ++sequenceRef.current
 
     setState({
       ...initialState,
@@ -56,6 +56,8 @@ export function useRouteCalculation() {
       }
 
       const data = await response.json()
+
+      if (sequence !== sequenceRef.current) return
 
       const comparison: RouteComparison | null =
         data.alternativeRoutes?.length > 0
@@ -90,6 +92,7 @@ export function useRouteCalculation() {
         lastUpdated: new Date(),
       })
     } catch (err) {
+      if (sequence !== sequenceRef.current) return
       const message = err instanceof Error ? err.message : 'Route calculation failed'
       setState({
         ...initialState,
@@ -119,7 +122,7 @@ export function useRouteCalculation() {
     })
   }, [])
 
-  const clear = useCallback(() => setState(initialState), [])
+  const clear = useCallback(() => { sequenceRef.current += 1; setState(initialState) }, [])
 
   const refreshTraffic = useCallback(async () => {
     const route = stateRef.current.currentRoute
@@ -140,6 +143,7 @@ export function useRouteCalculation() {
       if (!r.ok) return
       const trafficData = await r.json()
       if (!trafficData) return
+      if (stateRef.current.currentRoute?.id !== route.id) return
       setState((p) => ({
         ...p,
         trafficConditions: trafficData,
