@@ -181,3 +181,54 @@ describe('useRouteCalculation.refreshTraffic', () => {
     expect(result.current.state.trafficConditions).toBe(beforeTraffic)
   })
 })
+
+describe('useRouteCalculation.calculate staleness', () => {
+  beforeEach(() => {
+    fetchMock.mockReset()
+  })
+
+  const request = {
+    origin: ORIGIN,
+    destination: DESTINATION,
+    preferences: { routeType: 'fastest', vehicleType: 'car' },
+  } as never
+
+  it('ignores a slow earlier response after a newer calculation wins', async () => {
+    const { result } = renderHook(() => useRouteCalculation())
+    let resolveFirst!: (value: unknown) => void
+    const firstResponse = new Promise((resolve) => { resolveFirst = resolve })
+    fetchMock
+      .mockReturnValueOnce(firstResponse)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ primaryRoute: { ...PRIMARY_ROUTE, id: 'route-new' }, alternativeRoutes: [], trafficAnalysis: INITIAL_TRAFFIC }),
+      })
+
+    let firstCalc!: Promise<void>
+    act(() => { firstCalc = result.current.calculate(request) })
+    await act(async () => { await result.current.calculate(request) })
+    expect(result.current.state.currentRoute?.id).toBe('route-new')
+
+    await act(async () => {
+      resolveFirst({ ok: true, json: async () => ({ primaryRoute: { ...PRIMARY_ROUTE, id: 'route-old' }, alternativeRoutes: [], trafficAnalysis: INITIAL_TRAFFIC }) })
+      await firstCalc
+    })
+    expect(result.current.state.currentRoute?.id).toBe('route-new')
+  })
+
+  it('does not resurrect a route cleared while calculation was in flight', async () => {
+    const { result } = renderHook(() => useRouteCalculation())
+    let resolveFetch!: (value: unknown) => void
+    const pending = new Promise((resolve) => { resolveFetch = resolve })
+    fetchMock.mockReturnValueOnce(pending)
+
+    let calc!: Promise<void>
+    act(() => { calc = result.current.calculate(request) })
+    act(() => { result.current.clear() })
+    await act(async () => {
+      resolveFetch({ ok: true, json: async () => ({ primaryRoute: PRIMARY_ROUTE, alternativeRoutes: [], trafficAnalysis: INITIAL_TRAFFIC }) })
+      await calc
+    })
+    expect(result.current.state.currentRoute).toBeNull()
+  })
+})
