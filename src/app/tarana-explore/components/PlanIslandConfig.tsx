@@ -78,14 +78,14 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
       budget,
       pax,
       duration,
-      
-      
-      
+      // Dates do not reach the generation prompt — the itinerary pipeline never
+      // reads them. They are the saved trip's date range, so omitting them here
+      // made every Plan Mode save land as "Date not specified".
       dates: { start: startDate, end: endDate },
       selectedInterests,
       trafficAware: true,
-      
-      
+      // Resolve the alias here, at the boundary. `activePill.cityId` is a real
+      // member id, never the pill's own key.
       cityId: activePill.cityId as CityId,
     }
     onSubmit(formData)
@@ -93,7 +93,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
 
   return (
     <div className="pointer-events-auto">
-      {}
+      {/* Destination — same alias tiles Gala uses, compressed for island width */}
       <div className="px-3 pt-2 pb-1">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
           Destination
@@ -129,7 +129,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
 
       <div className="border-t border-gray-100" />
 
-      {}
+      {/* Budget */}
       <div className="px-3 py-2">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
           Budget Range
@@ -149,7 +149,13 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               <ChevronDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
             </button>
           </PopoverTrigger>
-          {}
+          {/*
+            Radix renders this panel in a portal, so the trigger owns no listbox
+            child to point `aria-controls` at. Real buttons with an accessible
+            name, plus `aria-expanded` on the trigger, is the honest markup;
+            wrapping these in `role="listbox"`/`role="option"` would
+            misdescribe a set of buttons.
+          */}
           <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-1" align="start">
             {budgetOptions.map((option) => (
               <button
@@ -172,7 +178,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
         </Popover>
       </div>
 
-      {}
+      {/* Pax */}
       <div className="px-3 pb-2">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
           Number of Pax
@@ -197,7 +203,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
         </div>
       </div>
 
-      {}
+      {/* Duration */}
       <div className="px-3 pb-2">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
           Duration
@@ -223,13 +229,19 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
       </div>
 
 
-      {}
+      {/* Travel dates, in Gala's position between duration and interests. */}
       <div className="px-3 pb-2">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
           Travel Dates
         </div>
         <div className="flex gap-1.5">
-          {}
+          {/* 150px rather than the component's fixed 220px, which spilled 11px
+              past the panel's content edge, and rather than filling the row,
+              which stretched the buttons far wider than their labels. The row
+              is deliberately left short of the panel width. min-w-0 lets a
+              trigger shrink below its content width so the label truncates
+              rather than pushing out. The compact date pattern is what makes
+              150px viable: `PPP` needs ~198px of button and would truncate. */}
           <DatePicker
             date={startDate}
             setDate={setStartDate}
@@ -248,7 +260,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
       </div>
       <div className="border-t border-gray-100" />
 
-      {}
+      {/* Interests */}
       <div className="px-3 py-2">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
           Travel Interests
@@ -273,7 +285,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
         </div>
       </div>
 
-      {}
+      {/* Submit */}
       <div className="border-t border-gray-100 p-2.5">
         <button
           type="button"
