@@ -152,6 +152,11 @@ const ExploreMapView: React.FC = () => {
   
   
   
+  const handlePlanCleared = React.useCallback(() => {
+    clear()
+    setPlanRoute(null)
+  }, [clear])
+
   const handlePlanDayStops = useCallback(
     (points: LocationPoint[]) => {
       const request =
@@ -352,6 +357,7 @@ const ExploreMapView: React.FC = () => {
           islandSlot={planSlot}
           onDayStops={handlePlanDayStops}
           onGeneratingChange={setPlanGenerating}
+          onPlanCleared={handlePlanCleared}
           routeSummary={planRouteSummary}
         />
       )}
