@@ -36,7 +36,7 @@ const TOGGLE_BASE = [
   FOCUS_RING,
 ].join(' ')
 const TOGGLE_SELECTED =
-  'bg-gradient-to-b from-blue-700 to-blue-600 border-blue-600 text-white shadow-sm shadow-blue-700/25'
+  'rounded-lg bg-gradient-to-b from-blue-700 to-blue-600 border-blue-600 text-white shadow-sm shadow-blue-700/25'
 const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
   onSubmit,
   isGenerating,
@@ -197,7 +197,7 @@ const PlanIslandConfig: React.FC<PlanIslandConfigProps> = ({
               type="button"
               aria-pressed={pax === opt}
               onClick={() => setPax(opt)}
-className={cn(
+              className={cn(
                 pax === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
                 'py-1.5 text-xs font-medium'
               )}
@@ -220,7 +220,7 @@ className={cn(
               type="button"
               aria-pressed={duration === opt}
               onClick={() => setDuration(opt)}
-className={cn(
+              className={cn(
                 duration === opt ? TOGGLE_SELECTED : TOGGLE_BASE,
                 'py-1.5 text-xs font-medium'
               )}
