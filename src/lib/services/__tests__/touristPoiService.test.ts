@@ -250,3 +250,80 @@ describe('touristPoiService.getInterestPois', () => {
     expect(result.map((r) => r.id)).toEqual(['in']);
   });
 });
+
+describe('touristPoiService.getTouristPois cache hygiene', () => {
+  const inCity = (id: string, name: string) =>
+    poi({ id, name, coordinates: { lat: 14.5506, lng: 121.0501 } });
+
+  const fill = (count: number, offset = 0): SearchResult[] =>
+    Array.from({ length: count }, (_, i) =>
+      inCity(`poi-${i + offset}`, `Cached Spot ${i + offset}`)
+    );
+
+  it('drops a stale cached row that is not a tourist attraction', async () => {
+    const d = deps({
+      readFresh: jest.fn().mockResolvedValue([
+        ...fill(49),
+        poi({
+          id: 'cached-bad',
+          name: 'Al Ray De Carlos',
+          category: 'Artist',
+          categories: ['Artist'],
+          coordinates: { lat: 14.5506, lng: 121.0501 },
+        }),
+      ]),
+      searchPois: jest.fn().mockResolvedValue([]),
+    });
+
+    const result = await getTouristPois('manila', 50, d);
+
+    expect(result).toHaveLength(49);
+    expect(result.map((r) => r.name)).not.toContain('Al Ray De Carlos');
+  });
+
+  it('drops a stale cached row outside city bounds', async () => {
+    const d = deps({
+      readFresh: jest.fn().mockResolvedValue([
+        inCity('cached-good', 'Fort Santiago'),
+        poi({
+          id: 'cached-far',
+          name: 'Baguio Mine Week',
+          category: 'tourist attraction',
+          categories: ['tourist attraction'],
+          coordinates: { lat: 16.4, lng: 120.6 },
+        }),
+      ]),
+      searchPois: jest.fn().mockResolvedValue([]),
+    });
+
+    const result = await getTouristPois('manila', 50, d);
+
+    expect(result.map((r) => r.name)).toEqual(['Fort Santiago']);
+  });
+
+  it('drops a stale cached row with a non-POI place type', async () => {
+    const d = deps({
+      readFresh: jest.fn().mockResolvedValue([
+        inCity('cached-good', 'Fort Santiago'),
+        poi({ id: 'cached-address', name: 'Some Building', placeType: 'Address' }),
+      ]),
+      searchPois: jest.fn().mockResolvedValue([]),
+    });
+
+    const result = await getTouristPois('manila', 50, d);
+
+    expect(result.map((r) => r.name)).toEqual(['Fort Santiago']);
+  });
+
+  it('still short-circuits when the cache already covers the target', async () => {
+    const rows = Array.from({ length: 50 }, (_, i) =>
+      inCity(`poi-${i}`, `Cached Spot ${i}`)
+    );
+    const d = deps({ readFresh: jest.fn().mockResolvedValue(rows) });
+
+    const result = await getTouristPois('manila', 50, d);
+
+    expect(result).toHaveLength(50);
+    expect(d.searchPois).not.toHaveBeenCalled();
+  });
+});
