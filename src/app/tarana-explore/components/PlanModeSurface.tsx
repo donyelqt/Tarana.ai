@@ -18,6 +18,7 @@ export interface PlanModeSurfaceProps {
   islandSlot: HTMLElement | null
   onDayStops?: (points: LocationPoint[]) => void
   onGeneratingChange?: (busy: boolean) => void
+  onPlanCleared?: () => void
   routeSummary?: string | null
 }
 
@@ -25,6 +26,7 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
   islandSlot,
   onDayStops,
   onGeneratingChange,
+  onPlanCleared,
   routeSummary,
 }) => {
   const plan = usePlanMode()
@@ -108,6 +110,11 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
     }
   }, [isSaving, plan])
 
+  const handleClearPlan = React.useCallback(() => {
+    plan.clearPlan()
+    onPlanCleared?.()
+  }, [plan, onPlanCleared])
+
   useEffect(() => {
     let cancelled = false
     for (const stop of dayStops) {
@@ -177,7 +184,7 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
         onSave={handleSave}
         isSaving={isSaving}
         routeSummary={routeSummary}
-        onClose={plan.clearPlan}
+        onClose={handleClearPlan}
         onMinimize={() => setSheetMinimized((v) => !v)}
         minimized={sheetMinimized}
       />
