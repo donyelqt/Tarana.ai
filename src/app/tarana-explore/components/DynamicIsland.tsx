@@ -77,6 +77,7 @@ const DynamicIsland: React.FC<DynamicIslandProps> = ({
     >
       {}
       <div
+        ref={contentRef}
         inert={!expanded}
         style={{
           width: availW,

@@ -101,4 +101,33 @@ describe('DynamicIsland clipping', () => {
     const contentWrapper = screen.getByTestId('island-content').parentElement as HTMLElement
     expect(contentWrapper.hasAttribute('inert')).toBe(false)
   })
+
+  it('measures its content height so the expanded island fits the whole form', () => {
+    const observe = jest.fn()
+    const disconnect = jest.fn()
+    const originalResizeObserver = global.ResizeObserver
+    global.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        observe()
+        callback([{ target: { offsetHeight: 420 } } as unknown as ResizeObserverEntry] as never, this as never)
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+
+    try {
+      render(
+        <DynamicIsland expanded compact={<span>Plan a trip</span>}>
+          <div data-testid="island-content">tall form</div>
+        </DynamicIsland>,
+      )
+      expect(observe).toHaveBeenCalled()
+      expect(screen.getByTestId('island-content').parentElement).not.toBeNull()
+      expect(islandShell()).toHaveStyle({ overflow: 'visible' })
+      expect(disconnect).not.toHaveBeenCalled()
+    } finally {
+      global.ResizeObserver = originalResizeObserver
+    }
+  })
 })
