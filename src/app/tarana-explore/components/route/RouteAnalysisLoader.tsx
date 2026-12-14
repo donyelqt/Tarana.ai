@@ -16,11 +16,9 @@ const sizeScales: Record<string, string> = {
 };
 
 const STATUS_MESSAGES = [
-  { main: 'Finding routes...', sub: 'SEARCHING NETWORK' },
-  { main: 'Analyzing alternatives', sub: '3 ROUTES EVALUATED' },
-  { main: 'Checking traffic...', sub: '5 INCIDENTS LOADED' },
-  { main: 'Optimal route found', sub: '14 MIN · 12.3 KM' },
-  { main: 'Saves 4 min vs shortest', sub: 'AVOIDS 2 INCIDENTS' },
+  { main: 'Finding routes...', sub: '' },
+  { main: 'Checking traffic...', sub: '' },
+  { main: 'Comparing options...', sub: '' },
 ];
 
 const OPTIMAL_PATH_D =
