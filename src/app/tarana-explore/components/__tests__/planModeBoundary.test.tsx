@@ -200,18 +200,18 @@ describe('ExploreMapView plan mode boundary', () => {
     expect(islandState().destination?.name).toBe('Cafe')
   })
 
-  it('clears plan-pipeline output on leaving plan mode without touching user endpoints', async () => {
+  it('clears route output on entering and leaving plan mode without touching user endpoints', async () => {
     mockSearchParams.current = new URLSearchParams('to=Cafe&toLat=16.4&toLon=120.6')
     seedPlanPipelineOutput()
     const user = userEvent.setup()
     render(<ExploreMapView />)
 
     await user.click(planSwitch())
-    expect(mockClear).not.toHaveBeenCalled()
+    expect(mockClear).toHaveBeenCalledTimes(1)
 
     await user.click(planSwitch())
 
-    expect(mockClear).toHaveBeenCalledTimes(1)
+    expect(mockClear).toHaveBeenCalledTimes(2)
     expect(islandState().origin).toBeNull()
     expect(islandState().destination?.name).toBe('Cafe')
   })
