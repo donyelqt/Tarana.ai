@@ -609,16 +609,20 @@ export default function InteractiveRouteMap({
 
           const waypointElement = document.createElement('div');
           waypointElement.className = 'waypoint-marker';
+          waypointElement.style.cursor = 'pointer';
+          waypointElement.setAttribute('aria-hidden', 'true');
           waypointElement.innerHTML = `
             <div style="
               position: absolute;
-              top: -6px;
-              left: -6px;
-              width: 44px;
-              height: 44px;
+              top: -7px;
+              left: -7px;
+              width: 46px;
+              height: 46px;
+              box-sizing: border-box;
               border-radius: 50%;
               background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.03) 70%, transparent 100%);
-              animation: pulse-waypoint 2.5s ease-in-out infinite;
+              border: 1px solid rgba(59, 130, 246, 0.22);
+              pointer-events: none;
             "></div>
             
             <div style="
@@ -634,11 +638,11 @@ export default function InteractiveRouteMap({
                 0 1px 6px rgba(0, 0, 0, 0.1),
                 inset 0 1px 0 rgba(255, 255, 255, 0.2);
               border: 2px solid rgba(255, 255, 255, 0.9);
-              backdrop-filter: blur(8px);
               display: flex;
               align-items: center;
               justify-content: center;
               font-weight: 700;
+              font-variant-numeric: tabular-nums;
               color: white;
               font-size: 12px;
               font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
