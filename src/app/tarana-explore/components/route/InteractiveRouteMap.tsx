@@ -6,7 +6,8 @@ import { createTomTomMap, getTomTomSDKStatus, resetTomTomService, changeMapStyle
 import RouteAnalysisLoader from './RouteAnalysisLoader';
 import { resolveCameraTarget, applyCameraTarget } from './cameraTarget';
 import { Loader2 } from 'lucide-react';
-import { escapeHtml } from '../../lib/escapeHtml';
+import { escapeHtml } from '../../lib/escapeHtml'
+import { buildWaypointPopupHtml } from '../../lib/waypointPopupHtml';
 
 interface InteractiveRouteMapProps {
   initialCenter?: [number, number] | null;
@@ -667,63 +668,7 @@ export default function InteractiveRouteMap({
               closeButton: true,
               closeOnClick: false,
               className: 'modern-popup'
-            }).setHTML(`
-              <div class="modern-popup-content">
-                <div style="
-                  padding: 14px 18px;
-                  min-width: 200px;
-                  background: rgba(255, 255, 255, 0.95);
-                  backdrop-filter: blur(20px);
-                  border-radius: 14px;
-                  border: 1px solid rgba(255, 255, 255, 0.2);
-                  box-shadow: 
-                    0 15px 30px rgba(0, 0, 0, 0.08),
-                    0 6px 12px rgba(0, 0, 0, 0.05),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.4);
-                  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                ">
-                  <div style="
-                    display: flex;
-                    align-items: center;
-                    margin-bottom: 10px;
-                    gap: 8px;
-                  ">
-                    <div style="
-                      width: 20px;
-                      height: 20px;
-                      background: linear-gradient(135deg, #3b82f6, #2563eb);
-                      border-radius: 50%;
-                      display: flex;
-                      align-items: center;
-                      justify-content: center;
-                      color: white;
-                      font-size: 11px;
-                      font-weight: 700;
-                      box-shadow: 0 0 6px rgba(59, 130, 246, 0.3);
-                    ">${index + 1}</div>
-                    <div style="
-                      font-weight: 600;
-                      color: #1f2937;
-                      font-size: 13px;
-                      letter-spacing: -0.01em;
-                    ">Waypoint ${index + 1}</div>
-                  </div>
-                  <div style="
-                    font-size: 14px;
-                    color: #111827;
-                    font-weight: 500;
-                    margin-bottom: 5px;
-                    line-height: 1.4;
-                  ">${escapeHtml(waypoint.name || `Stop ${index + 1}`)}</div>
-                  <div style="
-                    font-size: 12px;
-                    color: #6b7280;
-                    line-height: 1.3;
-                    opacity: 0.8;
-                  ">${escapeHtml(waypoint.address || `Waypoint ${index + 1}`)}</div>
-                </div>
-              </div>
-            `))
+            }).setHTML(buildWaypointPopupHtml(waypoint, index)))
             .addTo(map);
 
           markersRef.current.push(waypointMarker);
@@ -905,7 +850,7 @@ export default function InteractiveRouteMap({
       }
     }
     plottedRouteCountRef.current = alternativeRoutes.length;
-  }, [currentRoute?.id, alternativeRoutes.map(r => r.id).join(','), origin?.lat, origin?.lng, destination?.lat, destination?.lng, waypoints.map(w => `${w.lat},${w.lng},${w.name}`).join(';'), isMapLoaded, planMode, currentMapStyle]);
+  }, [currentRoute?.id, alternativeRoutes.map(r => r.id).join(','), origin?.lat, origin?.lng, destination?.lat, destination?.lng, waypoints.map(w => `${w.lat},${w.lng},${w.name},${w.imageSrc ?? ''},${w.desc ?? ''}`).join(';'), isMapLoaded, planMode, currentMapStyle]);
 
 
   if (mapError) {

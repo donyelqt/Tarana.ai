@@ -161,6 +161,9 @@ const ExploreMapView: React.FC = () => {
               stops: points.map((p) => ({
                 title: p.name,
                 time: '',
+                imageSrc: p.imageSrc,
+                desc: p.desc,
+                tags: p.tags,
                 coordinates: { lat: p.lat, lon: p.lng },
               })),
               preferences,

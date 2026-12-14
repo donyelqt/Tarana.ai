@@ -34,6 +34,30 @@ describe('collectPlanStops', () => {
     }
     expect(collectPlanStops(itinerary as never, 'Day 9')).toEqual([])
   })
+
+  it('carries the activity photo and description so the map can show them', () => {
+    const itinerary = {
+      title: 'T',
+      subtitle: 's',
+      items: [
+        {
+          period: 'Day 1 - Morning',
+          activities: [
+            { title: 'A', desc: 'Lakeside walk', time: '9:00 AM', image: '/images/a.jpg', tags: ['Park'] },
+          ],
+        },
+      ],
+    }
+
+    const first = collectPlanStops(itinerary as never, 'Day 1')
+    expect(first[0]).toEqual({
+      title: 'A',
+      time: '9:00 AM',
+      imageSrc: '/images/a.jpg',
+      desc: 'Lakeside walk',
+      tags: ['Park'],
+    })
+  })
 })
 
 describe('buildDayRouteRequest', () => {
@@ -51,10 +75,42 @@ describe('buildDayRouteRequest', () => {
       lat: 16.4,
       lng: 120.5,
       category: 'Stop',
+      imageSrc: null,
+      desc: '',
+      tags: [],
     })
     expect(request!.destination!.name).toBe('C')
     expect(request!.waypoints).toHaveLength(1)
     expect(request!.waypoints![0].name).toBe('B')
+  })
+
+  it('carries the stop photo and description onto the routed points', () => {
+    const request = buildDayRouteRequest({
+      stops: [
+        {
+          title: 'A',
+          time: '9:00 AM',
+          imageSrc: '/images/a.jpg',
+          desc: 'Lakeside walk',
+          tags: ['Park'],
+          coordinates: { lat: 16.4, lon: 120.5 },
+        },
+        {
+          title: 'B',
+          time: '11:00 AM',
+          imageSrc: '/images/b.jpg',
+          desc: 'Overlook',
+          tags: ['View'],
+          coordinates: { lat: 16.41, lon: 120.51 },
+        },
+      ],
+      preferences: { routeType: 'fastest', vehicleType: 'car' },
+    })
+
+    expect(request!.origin!.imageSrc).toBe('/images/a.jpg')
+    expect(request!.origin!.desc).toBe('Lakeside walk')
+    expect(request!.destination!.imageSrc).toBe('/images/b.jpg')
+    expect(request!.destination!.desc).toBe('Overlook')
   })
 
   it('gives every stop an id carrying its title', () => {
