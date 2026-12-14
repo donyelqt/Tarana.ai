@@ -84,23 +84,56 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
     [plan.itinerary, dayLabel]
   )
   const [resolvedStops, setResolvedStops] = useState<Record<string, StopCoordinates | null>>({})
+  const resolvedStopsRef = React.useRef<Record<string, StopCoordinates | null>>({})
+  const publishedKeyRef = React.useRef('')
+  const [isSaving, setIsSaving] = useState(false)
+
+  useEffect(() => {
+    resolvedStopsRef.current = {}
+    setResolvedStops({})
+    setActiveDay(0)
+    setSheetMinimized(false)
+    publishedKeyRef.current = ''
+  }, [plan.itinerary, planCityId])
+
+  const handleSave = React.useCallback(async () => {
+    if (isSaving) return
+    setIsSaving(true)
+    try {
+      await plan.save(null)
+    } finally {
+      setIsSaving(false)
+    }
+  }, [isSaving, plan])
 
   useEffect(() => {
     let cancelled = false
     for (const stop of dayStops) {
-      if (stop.title in resolvedStops) continue
+      if (stop.title in resolvedStopsRef.current) continue
       resolveForPlan(stop.title).then((point) => {
         if (cancelled) return
-        setResolvedStops((prev) => (prev[stop.title] === point ? prev : { ...prev, [stop.title]: point }))
+        if (resolvedStopsRef.current[stop.title] === point) return
+        resolvedStopsRef.current = { ...resolvedStopsRef.current, [stop.title]: point }
+        setResolvedStops(resolvedStopsRef.current)
       })
     }
     return () => {
       cancelled = true
     }
-  }, [dayStops, resolveForPlan, resolvedStops])
+  }, [dayStops, resolveForPlan])
 
   useEffect(() => {
     if (!onDayStops) return
+    const publishKey = `${planCityId}:${dayLabel}:${dayStops.map((s) => s.title).join('|')}`
+    const settled = dayStops.every((stop) => stop.title in resolvedStops)
+    if (!settled) {
+      if (publishedKeyRef.current !== publishKey) {
+        publishedKeyRef.current = publishKey
+        onDayStops([])
+      }
+      return
+    }
+    publishedKeyRef.current = publishKey
     onDayStops(
       dayStops
         .map((stop, index): LocationPoint | null => {
@@ -117,7 +150,7 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
         })
         .filter((p): p is LocationPoint => p !== null)
     )
-  }, [dayStops, resolvedStops, onDayStops])
+  }, [dayStops, resolvedStops, onDayStops, planCityId, dayLabel])
 
   return (
     <>
@@ -136,9 +169,8 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
         resolveCoordinates={resolveForPlan}
         activeDay={activeDay}
         onDayChange={setActiveDay}
-        onSave={() => {
-          void plan.save(null)
-        }}
+        onSave={handleSave}
+        isSaving={isSaving}
         onClose={plan.clearPlan}
         onMinimize={() => setSheetMinimized((v) => !v)}
         minimized={sheetMinimized}
