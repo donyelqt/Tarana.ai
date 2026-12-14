@@ -1,13 +1,17 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { MapPinOff, X, Minus, MapPin } from 'lucide-react'
+import Image from 'next/image'
+import { MapPinOff, X, Minus, MapPin, ChevronDown } from 'lucide-react'
 import type { StopCoordinates } from '../lib/resolveStopCoordinates'
 import type { ItineraryData } from '@/app/itinerary-generator/types'
 
 export interface ResolvedStop {
   title: string
   time: string
+  desc: string
+  tags: string[]
+  imageSrc: string | null
   coordinates: { lat: number; lon: number } | null
 }
 
@@ -27,6 +31,17 @@ export interface PlanSheetProps {
 function dayLabel(period: string): string {
   const match = period.match(/day\s*(\d+)/i)
   return match ? `Day ${match[1]}` : period
+}
+
+function toSafeStopImageSrc(image: unknown): string | null {
+  let raw: string | null = null
+  if (typeof image === 'string') raw = image.trim()
+  else if (image && typeof image === 'object' && 'src' in image && typeof (image as { src: unknown }).src === 'string') {
+    raw = (image as { src: string }).src.trim()
+  }
+  if (!raw) return null
+  if (raw.startsWith('images/')) raw = `/${raw}`
+  return raw.startsWith('/') || raw.startsWith('https://') ? raw : null
 }
 
 const PlanSheet: React.FC<PlanSheetProps> = ({
@@ -62,12 +77,16 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
         ? current[1].flatMap((item) => (item.activities ?? []).map((a) => ({
             title: a.title,
             time: a.time ?? '',
+            desc: a.desc ?? '',
+            tags: a.tags ?? [],
+            imageSrc: toSafeStopImageSrc(a.image),
           })))
         : [],
     [current]
   )
 
   const [resolved, setResolved] = useState<Record<string, StopCoordinates | null>>({})
+  const [expandedStop, setExpandedStop] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -181,23 +200,68 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
           {stops.length === 0 ? (
             <li className="py-3 text-xs text-gray-500">Nothing scheduled for this day.</li>
           ) : (
-            stops.map((stop, index) => (
-              <li key={`${stop.title}-${index}`} className="flex items-start gap-3 py-2">
-                <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-semibold text-blue-700">
-                  {index + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-gray-900">{stop.title}</p>
-                  {stop.time ? <p className="text-xs text-gray-500">{stop.time}</p> : null}
-                </div>
-                {stop.coordinates ? null : (
-                  <span className="flex flex-shrink-0 items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">
-                    <MapPinOff className="h-3 w-3" aria-hidden="true" />
-                    No location
+            stops.map((stop, index) => {
+              const stopKey = `${stop.title}-${index}`
+              const expanded = expandedStop === stopKey
+              const hasDetail = Boolean(stop.desc || stop.tags.length > 0 || stop.imageSrc)
+              return (
+              <li key={stopKey} className="py-2">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-semibold text-blue-700">
+                    {index + 1}
                   </span>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setExpandedStop(expanded ? null : stopKey)}
+                    aria-expanded={expanded}
+                    disabled={!hasDetail}
+                    className="flex min-w-0 flex-1 items-start gap-2 text-left disabled:cursor-default"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-gray-900">{stop.title}</span>
+                      {stop.time ? <span className="block text-xs text-gray-500">{stop.time}</span> : null}
+                    </span>
+                    {hasDetail ? (
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`mt-0.5 h-4 w-4 flex-shrink-0 text-gray-400 transition-transform duration-200 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}
+                      />
+                    ) : null}
+                  </button>
+                  {stop.coordinates ? null : (
+                    <span className="flex flex-shrink-0 items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-500">
+                      <MapPinOff className="h-3 w-3" aria-hidden="true" />
+                      No location
+                    </span>
+                  )}
+                </div>
+
+                {expanded ? (
+                  <div className="ml-8 mt-2 flex flex-col gap-2">
+                    {stop.imageSrc ? (
+                      <Image
+                        src={stop.imageSrc}
+                        alt={stop.title}
+                        width={240}
+                        height={140}
+                        className="h-28 w-full rounded-lg object-cover"
+                      />
+                    ) : null}
+                    {stop.desc ? <p className="text-xs leading-relaxed text-gray-600">{stop.desc}</p> : null}
+                    {stop.tags.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {stop.tags.map((tag) => (
+                          <span key={tag} className="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
               </li>
-            ))
+              )
+            })
           )}
         </ol>
 
