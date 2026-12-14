@@ -86,6 +86,14 @@ export function parseDeepLink(params: URLSearchParams): {
   }
 }
 
+export function formatRouteSummary(route: { summary: { lengthInMeters: number; travelTimeInSeconds: number } } | null): string | null {
+  if (!route?.summary) return null
+  const { lengthInMeters, travelTimeInSeconds } = route.summary
+  if (!Number.isFinite(lengthInMeters) || !Number.isFinite(travelTimeInSeconds)) return null
+  const distance = lengthInMeters >= 1000 ? `${(lengthInMeters / 1000).toFixed(1)} km` : `${Math.round(lengthInMeters)} m`
+  return `${distance} · ${Math.round(travelTimeInSeconds / 60)} min drive`
+}
+
 const ExploreMapView: React.FC = () => {
   const searchParams = useSearchParams()
   
@@ -127,6 +135,7 @@ const ExploreMapView: React.FC = () => {
   const [planGenerating, setPlanGenerating] = useState(false)
 
   const { state, calculate, selectAlternative, refreshTraffic, clear } = useRouteCalculation()
+  const planRouteSummary = planMode ? formatRouteSummary(state.currentRoute) : null
 
   
   
@@ -340,6 +349,7 @@ const ExploreMapView: React.FC = () => {
           islandSlot={planSlot}
           onDayStops={handlePlanDayStops}
           onGeneratingChange={setPlanGenerating}
+          routeSummary={planRouteSummary}
         />
       )}
       {}

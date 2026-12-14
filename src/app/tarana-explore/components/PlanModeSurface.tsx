@@ -18,12 +18,14 @@ export interface PlanModeSurfaceProps {
   islandSlot: HTMLElement | null
   onDayStops?: (points: LocationPoint[]) => void
   onGeneratingChange?: (busy: boolean) => void
+  routeSummary?: string | null
 }
 
 const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
   islandSlot,
   onDayStops,
   onGeneratingChange,
+  routeSummary,
 }) => {
   const plan = usePlanMode()
   const [activeDay, setActiveDay] = useState(0)
@@ -171,6 +173,7 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
         onDayChange={setActiveDay}
         onSave={handleSave}
         isSaving={isSaving}
+        routeSummary={routeSummary}
         onClose={plan.clearPlan}
         onMinimize={() => setSheetMinimized((v) => !v)}
         minimized={sheetMinimized}

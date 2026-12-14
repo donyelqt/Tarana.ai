@@ -2,7 +2,7 @@
 import React from 'react'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import ExploreMapView from '../ExploreMapView'
+import ExploreMapView, { formatRouteSummary } from '../ExploreMapView'
 
 
 beforeAll(() => {
@@ -212,5 +212,23 @@ describe('ExploreMapView plan route drawing', () => {
     await user.click(planSwitch())
 
     expect(mapState()).toEqual({ origin: null, destination: null, waypoints: [] })
+  })
+})
+
+describe('formatRouteSummary', () => {
+  it('formats distance and duration from the route summary', () => {
+    expect(
+      formatRouteSummary({ summary: { lengthInMeters: 12_300, travelTimeInSeconds: 1_500 } } as never),
+    ).toBe('12.3 km · 25 min drive')
+  })
+
+  it('uses metres under one kilometre', () => {
+    expect(
+      formatRouteSummary({ summary: { lengthInMeters: 850, travelTimeInSeconds: 300 } } as never),
+    ).toBe('850 m · 5 min drive')
+  })
+
+  it('returns null without a route', () => {
+    expect(formatRouteSummary(null)).toBeNull()
   })
 })
