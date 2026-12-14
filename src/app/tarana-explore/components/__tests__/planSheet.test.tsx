@@ -89,8 +89,8 @@ describe('PlanSheet', () => {
 
   it('groups stops by day', () => {
     setup()
-    expect(screen.getByRole('tab', { name: /day 1/i })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /day 2/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /day 1/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /day 2/i })).toBeInTheDocument()
   })
 
   it('lists every stop of the selected day', async () => {
@@ -100,7 +100,7 @@ describe('PlanSheet', () => {
     expect(screen.getByText('Burnham Park')).toBeInTheDocument()
     expect(screen.getByText('Mystery Tower')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('tab', { name: /day 2/i }))
+    await user.click(screen.getByRole('button', { name: /day 2/i }))
     expect(screen.getByText('Nonexistent Place')).toBeInTheDocument()
   })
 
@@ -108,7 +108,7 @@ describe('PlanSheet', () => {
     const user = userEvent.setup()
     setup()
 
-    await user.click(screen.getByRole('tab', { name: /day 2/i }))
+    await user.click(screen.getByRole('button', { name: /day 2/i }))
 
     expect(screen.getByText('Nonexistent Place')).toBeInTheDocument()
     expect(screen.getByText(/no location/i)).toBeInTheDocument()
@@ -189,5 +189,43 @@ describe('PlanSheet minimize', () => {
 
     expect(props.onMinimize).toHaveBeenCalledTimes(1)
     expect(props.onClose).not.toHaveBeenCalled()
+  })
+
+  it('announces stops that could not be placed on the map route', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.click(screen.getByRole('button', { name: /day 2/i }))
+    expect(screen.getByText(/could not be placed on the map/i)).toBeInTheDocument()
+  })
+
+  it('marks the clamped last day pressed when activeDay is out of range', () => {
+    render(
+      <PlanSheet
+        itinerary={itinerary}
+        resolveCoordinates={resolvedFor}
+        onSave={jest.fn()}
+        activeDay={99}
+        onDayChange={jest.fn()}
+        onClose={jest.fn()}
+        isSaving={false}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /day 2/i })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('renders a route summary when one is provided', () => {
+    render(
+      <PlanSheet
+        itinerary={itinerary}
+        resolveCoordinates={resolvedFor}
+        onSave={jest.fn()}
+        activeDay={0}
+        onDayChange={jest.fn()}
+        onClose={jest.fn()}
+        isSaving={false}
+        routeSummary="12.3 km · 25 min"
+      />,
+    )
+    expect(screen.getByText('12.3 km · 25 min')).toBeInTheDocument()
   })
 })

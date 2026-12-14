@@ -21,6 +21,7 @@ export interface PlanSheetProps {
   minimized?: boolean
   activeDay: number
   onDayChange: (dayIndex: number) => void
+  routeSummary?: string | null
 }
 
 function dayLabel(period: string): string {
@@ -38,6 +39,7 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
   isSaving = false,
   activeDay,
   onDayChange,
+  routeSummary,
 }) => {
   const days = useMemo(() => {
     if (!itinerary?.items?.length) return []
@@ -144,16 +146,15 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
         </header>
 
         {days.length > 1 ? (
-          <div role="tablist" aria-label="Plan days" className="flex gap-1.5 border-b border-gray-100 px-4 py-2">
+          <div role="group" aria-label="Plan days" className="flex gap-1.5 border-b border-gray-100 px-4 py-2">
             {days.map(([label], index) => (
               <button
                 key={label}
-                role="tab"
                 type="button"
-                aria-selected={index === activeDay}
+                aria-pressed={index === currentIndex}
                 onClick={() => onDayChange(index)}
                 className={
-                  index === activeDay
+                  index === currentIndex
                     ? 'rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white'
                     : 'rounded-full border border-gray-200 px-3 py-1 text-xs font-medium text-gray-600 hover:border-blue-300 hover:text-blue-600'
                 }
@@ -164,6 +165,18 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
           </div>
         ) : null}
 
+
+        {stops.length > 0 && (stops.some((s) => !s.coordinates) || stops.length > 12) ? (
+          <div className="border-b border-gray-100 px-4 py-2 text-xs text-gray-500">
+            {(() => {
+              const unplaced = stops.filter((s) => !s.coordinates).length
+              return unplaced > 0
+                ? `${unplaced} ${unplaced === 1 ? 'stop' : 'stops'} could not be placed on the map and ${unplaced === 1 ? 'is' : 'are'} excluded from the route.`
+                : null
+            })()}
+            {stops.length > 12 ? ' Only the first 12 stops can be routed on the map.' : ''}
+          </div>
+        ) : null}
         <ol className="max-h-56 overflow-y-auto px-4 py-2">
           {stops.length === 0 ? (
             <li className="py-3 text-xs text-gray-500">Nothing scheduled for this day.</li>
@@ -189,6 +202,7 @@ const PlanSheet: React.FC<PlanSheetProps> = ({
         </ol>
 
         <footer className="border-t border-gray-100 px-4 py-3">
+          {routeSummary ? <p className="mb-2 text-center text-xs font-medium text-gray-600">{routeSummary}</p> : null}
           <button
             type="button"
             onClick={onSave}
