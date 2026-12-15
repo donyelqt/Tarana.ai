@@ -279,10 +279,8 @@ body {
   }
 
   html {
-    /* Native mobile feel: kill the browser tap / double-tap-to-zoom gesture
-       and the 300ms tap delay, WITHOUT disabling pinch-to-zoom or the in-app
-       + zoom control. manipulation == pan + pinch-zoom, but removes
-       double-tap zoom, so taps on buttons/cards/markers never zoom the page. */
+    
+
     touch-action: manipulation;
   }
 
@@ -290,12 +288,8 @@ body {
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* iOS Safari zooms the viewport when focusing a form control whose
-     computed font-size is < 16px. On touch devices we force 16px so tapping
-     an input never zooms, while pinch-to-zoom (2 fingers) and the in-app +
-     button keep working because user scaling stays enabled. Scoped to coarse
-     pointers so the desktop layout is untouched. !important is required to
-     beat Tailwind text-size utilities on form controls. */
+  
+
   @media (pointer: coarse) {
     input, textarea, select {
       font-size: 16px !important;
@@ -329,7 +323,7 @@ body {
   animation: fadeInOut 2.5s infinite ease-in-out;
 }
 
-/* Traffic tag glow animations */
+
 @keyframes glow-green {
   0%, 100% {
     box-shadow: 0 0 8px rgba(74, 222, 128, 0.4), 0 0 12px rgba(74, 222, 128, 0.2);
@@ -357,7 +351,7 @@ body {
   }
 }
 
-/* Traffic glow utility classes */
+
 .animate-glow-green {
   animation: glow-green 2s ease-in-out infinite;
 }
@@ -370,7 +364,7 @@ body {
   animation: glow-red 2s ease-in-out infinite;
 }
 
-/* Star glow animation for Reviews component */
+
 @keyframes starGlow {
   0%, 100% {
     filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.6)) drop-shadow(0 0 16px rgba(59, 130, 246, 0.4));
@@ -384,7 +378,7 @@ body {
   animation: starGlow 2s ease-in-out infinite;
 }
 
-/* Map component utilities */
+
 .map-loading {
   opacity: 0;
   transform: scale(0.98);
@@ -401,7 +395,7 @@ body {
   user-select: none;
 }
 
-/* Map marker animations */
+
 @keyframes pulse-origin {
   0% { transform: scale(1); opacity: 0.6; }
   50% { transform: scale(1.1); opacity: 0.3; }
@@ -480,7 +474,7 @@ body {
   border-radius: 50%;
 }
 
-/* Map popup styles */
+
 .mapboxgl-popup .mapboxgl-popup-content,
 .modern-popup .mapboxgl-popup-content {
   padding: 0 !important;
@@ -500,10 +494,8 @@ body {
   border-top-color: transparent !important;
 }
 
-/* Modern close button styling.
-   TomTom v6 renders .tt-popup-close-button; MapLibre/GL renders
-   .mapboxgl-popup-close-button. Style both or the X is invisible to one
-   engine and dead-looking on the other. */
+
+
 .modern-popup .mapboxgl-popup-close-button,
 .modern-popup .tt-popup-close-button {
   position: absolute;
@@ -543,7 +535,7 @@ body {
   transform: scale(0.95);
 }
 
-/* Password Input Component Styles */
+
 .password-input-container {
   margin-bottom: 1.5rem;
 }
@@ -569,7 +561,7 @@ body {
   color: #666;
 }
 
-/* Strength meter styles */
+
 .strength-meter {
   width: 100%;
   margin: 8px 0;
@@ -578,27 +570,27 @@ body {
 .strength-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.75rem; /* text-xs */
-  color: #6b7280; /* text-gray-500 */
-  margin-bottom: 0.25rem; /* mb-1 */
+  font-size: 0.75rem; 
+  color: #6b7280; 
+  margin-bottom: 0.25rem; 
 }
 
 .strength-background {
   width: 100%;
-  background-color: #e5e7eb; /* bg-gray-200 */
-  border-radius: 0.5rem; /* rounded-full */
-  height: 0.5rem; /* h-2 */
+  background-color: #e5e7eb; 
+  border-radius: 0.5rem; 
+  height: 0.5rem; 
   overflow: hidden;
 }
 
 .strength-bar {
   height: 100%;
   transition: width 0.3s ease, background-color 0.3s ease;
-  border-radius: 0.5rem; /* rounded-full */
+  border-radius: 0.5rem; 
   transition: all 0.3s ease-out;
 }
 
-/* Route analysis loader — route-discovery mini-map simulation */
+
 
 @keyframes ghost-draw {
   0% { stroke-dashoffset: 220; opacity: 0; }
@@ -735,7 +727,7 @@ body {
   margin-top: 4px;
 }
 
-/* ── GeminiSparkles ──────────────────────────────────────────── */
+
 @keyframes gemini-pulse {
   0%, 100% {
     transform: scale(1);
@@ -764,19 +756,16 @@ body {
 
 
 
-/* TomTom built-in map controls (zoom in/out, fullscreen, pitch) render inside
-   .mapboxgl-ctrl-top-right (TomTom SDK v6 uses Mapbox GL class names). On mobile
-   the centered FloatingSearchCard spans the full width at the top and would cover
-   them, so drop the container below the card. Restored at lg (>=1024px). */
+
+
 @media (max-width: 1023px) {
   .mapboxgl-ctrl-top-right {
-    top: 5rem !important; /* 80px - clears the ~68px-tall search card */
+    top: 5rem !important; 
   }
 }
 
-/* Motion safety: dashboard + card animations respect reduced-motion.
-   Covers tailwind-config keyframes (pulse-ring, natural-shimmer,
-   reveal-and-pulse), glow badges, float, and wave. */
+
+
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse-ring,
   .animate-pulse-ring-delayed,
@@ -792,11 +781,8 @@ body {
   }
 }
 
-/* Landing scroll motion: each section below the hero eases up as it enters
-   the viewport. Scroll-driven CSS keeps this on the compositor, and the
-   @supports gate means browsers without scroll timelines render the plain
-   static page instead of a half-applied animation. The hero is excluded
-   because it is already on screen at load. */
+
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     @keyframes landingSectionEnter {
@@ -820,13 +806,8 @@ body {
   }
 }
 
-/* Root scrollbar: every public route uses Lenis for smooth scrolling, so the
-   native bar is redundant chrome. Keying the rule to `html` rather than
-   `html:has(#hero)` applies at first paint on all routes; `html.lenis` would
-   apply only after hydration and shift the page 15px sideways. Scrolling stays
-   native: wheel, keyboard, touch, focus and anchors all keep working, and Lenis
-   still drives the easing. Forced colors keeps the system scrollbar because
-   high-contrast users rely on it. */
+
+
 @media not (forced-colors: active) {
   html {
     scrollbar-width: none;
