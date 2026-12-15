@@ -1,17 +1,4 @@
 #!/usr/bin/env node
-/**
- * Staging bench guard.
- *
- * The old script hardcoded BASE_URL=https://tarana-ai.vercel.app. That is the
- * production deployment, and the bench bypass (x-bench-token HMAC) is
- * fail-closed there by design (`src/lib/auth/benchToken.ts` refuses when
- * NODE_ENV/VERCEL_ENV is production), so the command could only ever 401 —
- * and a leaked BENCH_HMAC_SECRET pointed at a misconfigured deployment would
- * have produced free billed generations.
- *
- * Now the target must be supplied explicitly and must not be the production
- * host. Refuses to run otherwise.
- */
 import { spawnSync } from 'node:child_process';
 
 const PROD_HOSTS = new Set(['tarana-ai.vercel.app', 'tarana.ai', 'www.tarana.ai']);
