@@ -4,36 +4,42 @@ import { useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
-import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { baguio_cathedral, taranaai2 } from "../../public"
-
-gsap.registerPlugin(ScrollTrigger)
 
 const HeroSection = ({ id }: { id?: string }) => {
     const sectionRef = useRef<HTMLElement>(null)
 
     useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-        const ctx = gsap.context(() => {
-            gsap.utils.toArray<HTMLElement>("[data-parallax-speed]").forEach((el) => {
-                const speed = Number(el.dataset.parallaxSpeed || 0)
-                if (!speed) return
-                gsap.fromTo(el, { y: 0 }, {
-                    y: speed,
-                    ease: "none",
-                    scrollTrigger: {
-                        trigger: sectionRef.current,
-                        start: "top top",
-                        end: "bottom top",
-                        scrub: 1.2,
-                        invalidateOnRefresh: true,
-                    },
+        let cancelled = false
+        let ctx: { revert: () => void } | undefined
+        void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+            if (cancelled || !sectionRef.current) return
+            gsap.registerPlugin(ScrollTrigger)
+            ctx = gsap.context(() => {
+                gsap.utils.toArray<HTMLElement>("[data-parallax-speed]").forEach((el) => {
+                    const speed = Number(el.dataset.parallaxSpeed || 0)
+                    if (!speed) return
+                    gsap.fromTo(el, { y: 0 }, {
+                        y: speed,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: sectionRef.current,
+                            start: "top top",
+                            end: "bottom top",
+                            scrub: 1.2,
+                            invalidateOnRefresh: true,
+                        },
+                    })
                 })
-            })
-        }, sectionRef)
-        return () => ctx.revert()
+            }, sectionRef)
+        })
+        return () => {
+            cancelled = true
+            ctx?.revert()
+        }
     }, [])
+
     return (
         <section ref={sectionRef} id={id} className="w-full bg-white relative overflow-hidden">
             {}
