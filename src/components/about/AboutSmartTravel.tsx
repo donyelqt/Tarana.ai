@@ -4,7 +4,7 @@ import React from 'react';
 const AboutSmartTravel = () => {
   return (
     <section className="bg-white pt-16 pb-8">
-      <div className="container mx-auto px-6">
+      <div className="w-full max-w-7xl mx-auto px-4">
         <div className="flex flex-col md:flex-row md:justify-between md:items-start">
           {}
           <div className="md:w-1/2">
