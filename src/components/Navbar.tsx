@@ -139,11 +139,9 @@ const Navbar = () => {
                     <Link href="/auth/signin" className={`px-4 py-2 rounded-xl transition-colors ${isBlue ? 'bg-white text-gray-900 hover:bg-gray-100' : 'bg-gray-100 text-gray-900 hover:text-blue-500'}`}>
                         Sign In
                     </Link>
-                    <div className="group">
-                      <Link href="/auth/signup" className={`px-4 py-2 rounded-xl transition-colors duration-200 ${isBlue ? 'bg-gradient-to-b from-gray-800 to-gray-600 text-white hover:from-gray-900 hover:to-gray-700' : 'bg-gradient-to-b from-blue-700 to-blue-500 text-white group-hover:from-blue-800 group-hover:to-blue-600'}`}>
-                          Get Started
-                      </Link>
-                    </div>
+                    <Link href="/auth/signup" className={`px-4 py-2 rounded-xl transition-colors duration-200 ${isBlue ? 'bg-gradient-to-b from-gray-800 to-gray-600 text-white hover:from-gray-900 hover:to-gray-700' : 'bg-gradient-to-b from-blue-700 to-blue-500 text-white hover:from-blue-800 hover:to-blue-600'}`}>
+                        Get Started
+                    </Link>
                 </div>
 
                 {}
