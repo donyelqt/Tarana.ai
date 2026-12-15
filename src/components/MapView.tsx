@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react"
 import { Button } from "./ui/button"
+import { useRouter } from "next/navigation"
 import {
   BAGUIO_CITY_COORDINATES,
   ZOOM_LEVELS,
@@ -262,11 +263,16 @@ const MapView = ({
     }
   }, [title, address, lat, lng])
 
-  const handleOpenInTomTom = useCallback(() => {
-    const zoom = 16
-    const url = `https://mydrive.tomtom.com/en_gb/#mode=drive&zoom=${zoom}&center=${lat},${lng}`
-    window.open(url, "_blank")
-  }, [lat, lng])
+  const router = useRouter()
+  const hasCoordinates =
+    Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+  const exploreHref = hasCoordinates
+    ? `/tarana-explore?to=${encodeURIComponent(title)}&toLat=${lat}&toLon=${lng}`
+    : null
+
+  const handleOpenInTaranaExplore = useCallback(() => {
+    if (exploreHref) router.push(exploreHref)
+  }, [exploreHref, router])
 
   return (
     <>
@@ -344,8 +350,8 @@ const MapView = ({
           <Button
             variant="ghost"
             className="w-full rounded-full border border-blue-500/40 bg-white/60 px-4 py-2 text-sm font-medium text-blue-600 shadow-[0_18px_35px_-20px_rgba(59,130,246,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white sm:w-auto"
-            onClick={handleOpenInTomTom}
-            disabled={!!error}
+            onClick={handleOpenInTaranaExplore}
+            disabled={!!error || !exploreHref}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -361,7 +367,7 @@ const MapView = ({
                 d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
               />
             </svg>
-            <span className="hidden sm:inline">Open in TomTom</span>
+            <span className="hidden sm:inline">Open in Tarana Explore</span>
             <span className="sm:hidden">Open</span>
           </Button>
         </div>
@@ -515,7 +521,7 @@ const MapView = ({
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent backdrop-blur-sm z-10 px-4 py-4 safe-area-bottom">
             <Button
               className="w-full bg-gradient-to-b from-blue-700 to-blue-500 hover:to-blue-700 text-white font-medium py-3 rounded-xl shadow-lg transition-all duration-200 active:scale-98"
-              onClick={handleOpenInTomTom}
+              onClick={handleOpenInTaranaExplore}
             >
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
@@ -531,7 +537,7 @@ const MapView = ({
                   d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" 
                 />
               </svg>
-              Open in TomTom Maps
+              Open in Tarana Explore
             </Button>
             <p className="text-center text-xs text-gray-300 mt-3">{address}</p>
           </div>
