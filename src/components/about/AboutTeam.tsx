@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { FaFacebookF, FaLinkedinIn } from 'react-icons/fa';
 import { useState } from 'react';
+import useAboutParallax from './useAboutParallax';
 
 const teamMembers = [
   {
@@ -124,10 +125,11 @@ function TeamCard({ member }: { member: typeof teamMembers[0] }) {
 }
 
 export default function AboutTeam() {
+  const { sectionRef } = useAboutParallax();
   return (
-    <section className="w-full flex flex-col items-center justify-center py-16 bg-white">
+    <section ref={sectionRef} data-parallax-section className="w-full flex flex-col items-center justify-center py-16 bg-white">
       <div className="w-full max-w-7xl mx-auto px-4 flex flex-col md:flex-row md:items-start md:justify-between">
-        <div className="mb-8 md:mb-0">
+        <div data-parallax-speed="-20" className="mb-8 md:mb-0 will-change-transform">
           <h2 className="text-4xl md:text-5xl font-medium mb-4 text-left">
             Meet the <span className="text-blue-600">Team</span>
           </h2>
@@ -139,7 +141,7 @@ export default function AboutTeam() {
           </p>
         </div>
       </div>
-      <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 w-full max-w-7xl mx-auto px-4">
+      <div data-parallax-speed="34" className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 w-full max-w-7xl mx-auto px-4 will-change-transform">
         {teamMembers.map((member) => (
           <TeamCard key={member.name} member={member} />
         ))}

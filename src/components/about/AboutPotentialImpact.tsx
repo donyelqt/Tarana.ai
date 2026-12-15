@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import useAboutParallax from './useAboutParallax';
 
 const impactStats = [
   {
@@ -40,9 +41,10 @@ const impactStats = [
 ];
 
 export default function AboutPotentialImpact() {
+  const { sectionRef } = useAboutParallax();
   return (
-    <div className="w-full flex flex-col items-center py-10 bg-white">
-      <div className="w-[90%] max-w-5xl rounded-4xl overflow-hidden mb-10">
+    <div ref={sectionRef} data-parallax-section className="w-full flex flex-col items-center py-10 bg-white">
+      <div data-parallax-speed="-32" className="w-[90%] max-w-5xl rounded-4xl overflow-hidden mb-10 will-change-transform">
         <Image
           src="/images/potentialimpact.png"
           alt="Potential Impact"
@@ -53,7 +55,7 @@ export default function AboutPotentialImpact() {
         />
       </div>
       <div className="text-center text-neutral-600 text-base mb-8">Our Potential Impact</div>
-      <div className="w-full max-w-5xl flex flex-col md:flex-row justify-between items-stretch divide-y md:divide-y-0 md:divide-x divide-gray-300">
+      <div data-parallax-speed="26" className="w-full max-w-5xl flex flex-col md:flex-row justify-between items-stretch divide-y md:divide-y-0 md:divide-x divide-gray-300 will-change-transform">
         {impactStats.map((stat, idx) => (
           <div
             key={idx}
