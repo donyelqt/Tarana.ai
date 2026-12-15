@@ -1,15 +1,22 @@
+"use client"
+
 import Link from "next/link"
 import Navbar from "@/components/Navbar"
 import Footer from "@/components/Footer"
-import { Facebook, Instagram, Mail, MapPin } from "lucide-react"
+import { Facebook, Instagram, Mail, MapPin } from "lucide-react";
+import SmoothScroll from "@/components/SmoothScroll";
+import useContactParallax from "@/components/contact/useContactParallax";
 
 export default function ContactPage() {
+  const { sectionRef } = useContactParallax();
+
   return (
     <div className="min-h-screen bg-white font-sans">
+      <SmoothScroll />
       <Navbar />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+      <main ref={sectionRef} data-parallax-section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
         <div className="grid gap-12 lg:gap-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
-          <section className="space-y-10">
+          <section data-parallax-speed="-24" className="space-y-10 will-change-transform">
             <div className="space-y-6">
               <h1 className="text-4xl sm:text-5xl font-semibold text-gray-900">Contact Us</h1>
               <p className="text-lg leading-relaxed text-gray-600 max-w-xl">
@@ -72,7 +79,7 @@ export default function ContactPage() {
             </div>
           </section>
 
-          <section>
+          <section data-parallax-speed="40" className="will-change-transform">
             <div className="rounded-[32px] bg-[#F4F7FF] p-6 sm:p-8 shadow-sm ring-1 ring-inset ring-blue-100">
               <form className="space-y-5 sm:space-y-6">
                 <div className="space-y-2">
