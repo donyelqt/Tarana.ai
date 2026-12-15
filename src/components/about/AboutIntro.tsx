@@ -29,7 +29,7 @@ const AboutIntro = ({ onJoinWaitlistClick }: AboutSectionProps) => {
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top bottom",
+              start: "top top",
               end: "bottom top",
               scrub: 1.2,
               invalidateOnRefresh: true,
