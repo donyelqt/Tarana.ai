@@ -46,7 +46,7 @@ const AboutIntro = ({ onJoinWaitlistClick }: AboutSectionProps) => {
 
   return (
     <section ref={sectionRef} className="pt-36 pb-10 md:pt-40">
-      <div className="container mx-auto px-4">
+      <div className="w-full max-w-7xl mx-auto px-4">
         <div className="flex flex-col md:flex-row items-center">
           <div data-parallax-speed="-18" className="md:w-1/2 md:pr-12 will-change-transform">
             <h2 className="text-5xl font-medium mb-4">
