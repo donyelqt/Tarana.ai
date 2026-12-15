@@ -1,21 +1,4 @@
 #!/usr/bin/env node
-/**
- * Migration-file hygiene gate.
- *
- * Supabase applies migrations in the order `supabase_migrations.schema_migrations`
- * records, and `supabase db push` treats any file whose version it has never seen
- * as pending work. A file that does not follow the `<14-digit version>_<slug>.sql`
- * convention is therefore not just untidy:
- *
- *   - it sorts by its literal filename, not by when the change actually happened,
- *     so ordering silently depends on ASCII luck; and
- *   - if the table it creates is already live, re-running it against production is
- *     a no-op at best, and a duplicate-object error at worst.
- *
- * This gate is pure file inspection: no database, no Docker, no network. It runs
- * in well under a second, so it can fail a push long before the replay job needs
- * to spend a container on the problem.
- */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
