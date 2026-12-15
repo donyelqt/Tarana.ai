@@ -2,8 +2,10 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import Navbar from '../Navbar';
 
+let mockPathname = '/';
+
 jest.mock('next/navigation', () => ({
-  usePathname: () => '/',
+  usePathname: () => mockPathname,
 }));
 
 jest.mock('next/image', () => ({
@@ -29,6 +31,10 @@ function nav(): HTMLElement {
 describe('Navbar hide on scroll down', () => {
   beforeEach(() => {
     scrollTo(0);
+  });
+
+  afterEach(() => {
+    mockPathname = '/';
   });
 
   it('hides after scrolling down past the navbar', () => {
@@ -57,5 +63,14 @@ describe('Navbar hide on scroll down', () => {
     expect(screen.queryAllByRole('link', { name: /home/i })).toHaveLength(0);
     expect(nav()).toHaveAttribute('inert');
     expect(nav()).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('also hides on non-landing pages using this navbar', () => {
+    mockPathname = '/about';
+    render(<Navbar />);
+    scrollTo(400);
+    expect(nav()).toHaveClass('-translate-y-full');
+    scrollTo(300);
+    expect(nav()).not.toHaveClass('-translate-y-full');
   });
 });

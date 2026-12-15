@@ -75,10 +75,6 @@ const Navbar = () => {
     }, [])
 
     useEffect(() => {
-        if (pathname !== "/") {
-            setHidden(false)
-            return
-        }
         const handleDirection = () => {
             const y = window.scrollY
             const delta = y - lastScrollY.current
@@ -94,10 +90,10 @@ const Navbar = () => {
         handleDirection()
         window.addEventListener("scroll", handleDirection, { passive: true })
         return () => window.removeEventListener("scroll", handleDirection)
-    }, [pathname])
+    }, [])
 
     const isBlue = bg === "blue"
-    const isHidden = hidden && !isMenuOpen && pathname === "/"
+    const isHidden = hidden && !isMenuOpen
 
     return (
         <nav inert={isHidden} aria-hidden={isHidden || undefined} onFocusCapture={() => setHidden(false)} className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${isHidden ? '-translate-y-full' : 'translate-y-0'} ${isBlue ? 'bg-blue-600/80 backdrop-blur-md shadow-lg' : 'bg-white/80 backdrop-blur-md shadow-sm'}`}>
