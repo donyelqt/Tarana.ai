@@ -125,8 +125,8 @@ function TeamCard({ member }: { member: typeof teamMembers[0] }) {
 
 export default function AboutTeam() {
   return (
-    <section className="w-full flex flex-col items-center justify-center py-16 px-4 bg-white">
-      <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between">
+    <section className="w-full flex flex-col items-center justify-center py-16 bg-white">
+      <div className="w-full max-w-7xl mx-auto px-4 flex flex-col md:flex-row md:items-start md:justify-between">
         <div className="mb-8 md:mb-0">
           <h2 className="text-4xl md:text-5xl font-medium mb-4 text-left">
             Meet the <span className="text-blue-600">Team</span>
@@ -139,7 +139,7 @@ export default function AboutTeam() {
           </p>
         </div>
       </div>
-      <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 w-full max-w-7xl mx-auto">
+      <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 w-full max-w-7xl mx-auto px-4">
         {teamMembers.map((member) => (
           <TeamCard key={member.name} member={member} />
         ))}
