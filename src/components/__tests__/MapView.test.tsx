@@ -48,4 +48,22 @@ describe('MapView explore redirect', () => {
     expect(openSpy).not.toHaveBeenCalled()
     openSpy.mockRestore()
   })
+
+  it('carries the place photo as the explore image param when provided', async () => {
+    render(
+      <MapView
+        title="Wright Park"
+        address="Baguio City, Philippines"
+        lat={16.4093}
+        lng={120.595}
+        imageSrc="/images/wright-park.jpg"
+      />
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: /open in tarana explore/i }))
+
+    expect(pushMock).toHaveBeenCalledWith(
+      '/tarana-explore?to=Wright%20Park&toLat=16.4093&toLon=120.595&img=%2Fimages%2Fwright-park.jpg'
+    )
+  })
 })

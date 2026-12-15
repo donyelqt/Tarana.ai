@@ -15,6 +15,7 @@ interface MapViewProps {
   address: string
   lat?: number
   lng?: number
+  imageSrc?: string
 }
 
 declare global {
@@ -32,6 +33,7 @@ const MapView = ({
   address,
   lat = DEFAULT_LAT,
   lng = DEFAULT_LNG,
+  imageSrc,
 }: MapViewProps) => {
   const mapRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<{
@@ -266,8 +268,12 @@ const MapView = ({
   const router = useRouter()
   const hasCoordinates =
     Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+  const imageParam =
+    imageSrc && (imageSrc.startsWith('/') || imageSrc.startsWith('https://')) && !/comingsoon/i.test(imageSrc)
+      ? `&img=${encodeURIComponent(imageSrc)}`
+      : ''
   const exploreHref = hasCoordinates
-    ? `/tarana-explore?to=${encodeURIComponent(title)}&toLat=${lat}&toLon=${lng}`
+    ? `/tarana-explore?to=${encodeURIComponent(title)}&toLat=${lat}&toLon=${lng}${imageParam}`
     : null
 
   const handleOpenInTaranaExplore = useCallback(() => {
