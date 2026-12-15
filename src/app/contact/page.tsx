@@ -27,7 +27,7 @@ export default function ContactPage() {
 
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
-                <div className="mb-4 sm:mb-0 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-500 text-white">
+                <div className="mb-4 sm:mb-0 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-blue-700 to-blue-500 text-white">
                   <Mail className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
@@ -42,7 +42,7 @@ export default function ContactPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
-                <div className="mb-4 sm:mb-0 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-500 text-white">
+                <div className="mb-4 sm:mb-0 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-blue-700 to-blue-500 text-white">
                   <MapPin className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
@@ -128,7 +128,7 @@ export default function ContactPage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full rounded-2xl bg-gradient-to-r from-[#0066FF] to-[#1E3CF3] px-4 py-3 text-base font-semibold text-white shadow-lg shadow-blue-200 transition-transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-blue-200"
+                  className="w-full rounded-2xl bg-gradient-to-b from-[#1D4ED8] to-[#3B82F6] px-4 py-3 text-base font-semibold text-white shadow-lg shadow-blue-200 transition-transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-blue-200"
                 >
                   Submit
                 </button>
