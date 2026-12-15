@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { taranaai } from '../../../public';
 import { useRouter } from 'next/navigation';
+import useAboutParallax from './useAboutParallax';
 
 type AboutSectionProps = {
   onJoinWaitlistClick: () => void;
@@ -11,41 +12,10 @@ type AboutSectionProps = {
 
 const AboutIntro = ({ onJoinWaitlistClick }: AboutSectionProps) => {
   const router = useRouter();
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let cancelled = false;
-    let ctx: { revert: () => void } | undefined;
-    void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (cancelled || !sectionRef.current) return;
-      gsap.registerPlugin(ScrollTrigger);
-      ctx = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>("[data-parallax-speed]").forEach((el) => {
-          const speed = Number(el.dataset.parallaxSpeed || 0);
-          if (!speed) return;
-          gsap.fromTo(el, { y: 0 }, {
-            y: speed,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 1.2,
-              invalidateOnRefresh: true,
-            },
-          });
-        });
-      }, sectionRef);
-    });
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, []);
+  const { sectionRef } = useAboutParallax();
 
   return (
-    <section ref={sectionRef} className="pt-36 pb-10 md:pt-40">
+    <section ref={sectionRef} data-parallax-section className="pt-36 pb-10 md:pt-40">
       <div className="w-full max-w-7xl mx-auto px-4">
         <div className="flex flex-col md:flex-row items-center">
           <div data-parallax-speed="-18" className="md:w-1/2 md:pr-12 will-change-transform">
