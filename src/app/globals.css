@@ -820,19 +820,19 @@ body {
   }
 }
 
-/* Landing scrollbar: the home page reads as one continuous canvas, so the root
-   scrollbar is hidden there only. `#hero` ships in the server HTML, so :has()
-   removes the bar at first paint; keying the rule to `html.lenis` instead would
-   apply after hydration and shift the page 15px sideways. Scrolling itself
-   stays native: wheel, keyboard, touch, focus and anchors all keep working,
-   and Lenis still drives the easing. Forced colors keeps the system scrollbar
-   because high-contrast users rely on it. */
+/* Root scrollbar: every public route uses Lenis for smooth scrolling, so the
+   native bar is redundant chrome. Keying the rule to `html` rather than
+   `html:has(#hero)` applies at first paint on all routes; `html.lenis` would
+   apply only after hydration and shift the page 15px sideways. Scrolling stays
+   native: wheel, keyboard, touch, focus and anchors all keep working, and Lenis
+   still drives the easing. Forced colors keeps the system scrollbar because
+   high-contrast users rely on it. */
 @media not (forced-colors: active) {
-  html:has(#hero) {
+  html {
     scrollbar-width: none;
   }
 
-  html:has(#hero)::-webkit-scrollbar {
+  html::-webkit-scrollbar {
     display: none;
   }
 }
