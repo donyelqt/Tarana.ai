@@ -169,6 +169,7 @@ const PlaceDetail = ({ place, initialTab = 'description' }: PlaceDetailProps) =>
           address={place.address} 
           lat={place.location.lat} 
           lng={place.location.lng} 
+          imageSrc={place.images[0]}
         />
       )}
       
