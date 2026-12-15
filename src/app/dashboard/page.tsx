@@ -136,8 +136,12 @@ const DashboardContent = () => {
   if (status === 'loading' || showSplash) {
     if (status === 'loading') {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#f7f9fb]">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
+        <div className="min-h-screen flex items-center justify-center bg-[#f7f9fb]" role="status" aria-label="Loading dashboard">
+          <div className="relative flex items-center justify-center">
+            <div className="absolute h-48 w-48 rounded-full bg-blue-200/40 animate-pulse-ring" aria-hidden="true" />
+            <Image src="/images/taranaai2.png" alt="Tarana.ai" width={180} height={180} className="relative z-10 animate-reveal-and-pulse" priority />
+          </div>
+          <span className="sr-only">Loading…</span>
         </div>
       )
     }
