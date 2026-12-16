@@ -52,7 +52,14 @@ export function useRouteCalculation() {
       })
 
       if (!response.ok) {
-        throw new Error(`Route calculation failed: ${response.statusText}`)
+        let message = response.statusText
+        try {
+          const body = await response.json()
+          if (typeof body?.error === 'string' && body.error.length > 0) message = body.error
+        } catch {
+          // keep the status text when the body is not JSON
+        }
+        throw new Error(message)
       }
 
       const data = await response.json()

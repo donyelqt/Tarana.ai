@@ -227,7 +227,7 @@ class TomTomRoutingService {
       if (!routeData.routes || routeData.routes.length === 0) {
         throw new RouteError({
           type: 'api_error',
-          message: 'No routes found for the given locations',
+          message: 'NO_ROUTE_FOUND: No routes found for the given locations',
           timestamp: new Date(),
           retryable: true
         });
