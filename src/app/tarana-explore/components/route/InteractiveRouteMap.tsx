@@ -5,7 +5,7 @@ import { RouteData, LocationPoint } from '@/types/route-optimization';
 import { createTomTomMap, getTomTomSDKStatus, resetTomTomService, changeMapStyle, type TomTomMapConfig, type MapStyle, MAP_STYLES, BAGUIO_CITY_COORDINATES, ZOOM_LEVELS, DEFAULT_MAP_PITCH } from '@/lib/integrations/tomtomMapUtils';
 import RouteAnalysisLoader from './RouteAnalysisLoader';
 import { resolveCameraTarget, applyCameraTarget } from './cameraTarget';
-import { extractRouteCoordinates, toRouteLineFeature } from './routeGeometry';
+import { extractRouteCoordinates, toRouteLineFeature, routeGeometryFingerprint } from './routeGeometry';
 import { clearPlottedMapState } from './teardown';
 import { Loader2 } from 'lucide-react';
 import { buildWaypointPopupHtml } from '../../lib/waypointPopupHtml';
@@ -68,6 +68,8 @@ export default function InteractiveRouteMap({
   const mapInitializingRef = useRef(false);
   const loadRetryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const manualRetryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onRouteSelectRef = useRef(onRouteSelect);
+  onRouteSelectRef.current = onRouteSelect;
   const [mapError, setMapError] = useState<string | null>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isSdkLoaded, setIsSdkLoaded] = useState(false);
@@ -464,7 +466,7 @@ export default function InteractiveRouteMap({
             });
 
             map.on('click', layerId, () => {
-              onRouteSelect?.(route.id);
+              onRouteSelectRef.current?.(route.id);
             });
 
             map.on('mouseenter', layerId, () => {
@@ -520,7 +522,7 @@ export default function InteractiveRouteMap({
           });
 
           map.on('click', 'route-primary', () => {
-            onRouteSelect?.(currentRoute.id);
+            onRouteSelectRef.current?.(currentRoute.id);
           });
 
           if (window.tt.LngLatBounds) {
@@ -533,7 +535,7 @@ export default function InteractiveRouteMap({
         console.warn('Error adding primary route:', error);
       }
     }
-  }, [currentRoute?.id, alternativeRoutes.map(r => r.id).join(','), origin?.lat, origin?.lng, destination?.lat, destination?.lng, waypoints.map(w => `${w.lat},${w.lng},${w.name},${w.imageSrc ?? ''},${w.desc ?? ''}`).join(';'), isMapLoaded, planMode, currentMapStyle]);
+  }, [currentRoute?.id, routeGeometryFingerprint(currentRoute), alternativeRoutes.map(r => `${r.id}:${routeGeometryFingerprint(r)}`).join('|'), origin?.id, origin?.name, origin?.address, origin?.lat, origin?.lng, destination?.id, destination?.name, destination?.address, destination?.lat, destination?.lng, waypoints.map(w => `${w.lat},${w.lng},${w.name},${w.imageSrc ?? ''},${w.desc ?? ''}`).join(';'), isMapLoaded, planMode, currentMapStyle]);
 
 
   if (mapError) {
