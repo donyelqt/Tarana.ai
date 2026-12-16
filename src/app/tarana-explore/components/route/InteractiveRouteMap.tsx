@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { RouteData, RouteTrafficAnalysis, LocationPoint } from '@/types/route-optimization';
+import { RouteData, LocationPoint } from '@/types/route-optimization';
 import { createTomTomMap, getTomTomSDKStatus, resetTomTomService, changeMapStyle, type TomTomMapConfig, type MapStyle, MAP_STYLES, BAGUIO_CITY_COORDINATES, ZOOM_LEVELS, DEFAULT_MAP_PITCH } from '@/lib/integrations/tomtomMapUtils';
 import RouteAnalysisLoader from './RouteAnalysisLoader';
 import { resolveCameraTarget, applyCameraTarget } from './cameraTarget';
@@ -15,7 +15,6 @@ interface InteractiveRouteMapProps {
   initialCenter?: [number, number] | null;
   currentRoute: RouteData | null;
   alternativeRoutes: RouteData[];
-  trafficConditions: RouteTrafficAnalysis | null;
   origin: LocationPoint | null;
   destination: LocationPoint | null;
   waypoints: LocationPoint[];
@@ -46,7 +45,6 @@ export default function InteractiveRouteMap({
   initialCenter = null,
   currentRoute,
   alternativeRoutes,
-  trafficConditions,
   origin,
   destination,
   waypoints,

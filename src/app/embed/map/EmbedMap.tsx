@@ -170,7 +170,6 @@ export default function EmbedMap() {
       <InteractiveRouteMap
         currentRoute={currentRoute}
         alternativeRoutes={alternativeRoutes}
-        trafficConditions={null}
         origin={origin}
         destination={destination}
         waypoints={[]}
