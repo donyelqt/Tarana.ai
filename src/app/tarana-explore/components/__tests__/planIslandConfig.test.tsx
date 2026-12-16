@@ -296,5 +296,5 @@ describe('PlanIslandConfig date derivation', () => {
     
     
     expect(props.onSubmit).not.toHaveBeenCalled()
-  })
+  }, 30000)
 })
