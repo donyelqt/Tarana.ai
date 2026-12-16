@@ -321,12 +321,16 @@ export async function enrichActivitiesWithImages<T extends { title: string; lat?
 
   const results: T[] = activities.map(applyCurated)
 
-  const needsFetch = activities.filter((a) => !curatedImageFor(a.title, cityId))
+  const needsEnrichment = (a: T): boolean =>
+    !curatedImageFor(a.title, cityId) &&
+    !(typeof a.image === 'string' && isRenderableImageUrl(a.image))
+
+  const needsFetch = activities.filter(needsEnrichment)
   if (needsFetch.length === 0) return results
 
   const queue = activities
     .map((act, idx) => ({ act, idx }))
-    .filter(({ act }) => !curatedImageFor(act.title, cityId))
+    .filter(({ act }) => needsEnrichment(act))
 
   for (let i = 0; i < queue.length; i += concurrency) {
     const batch = queue.slice(i, i + concurrency)
