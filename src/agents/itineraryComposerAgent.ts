@@ -13,9 +13,6 @@ export class ItineraryComposerAgent {
   async execute(session: RequestSession): Promise<RequestSession> {
     try {
       const sampleItinerary = session.retrieval?.metadata?.sampleItinerary;
-      if (!sampleItinerary) {
-        throw new Error("Sample itinerary not available in session retrieval metadata");
-      }
 
       const detailedPrompt = buildDetailedPrompt(
         session.prompt,
