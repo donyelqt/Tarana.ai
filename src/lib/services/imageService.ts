@@ -210,6 +210,9 @@ async function fetchUnsplashPhoto(place: PlaceInput): Promise<string | null> {
     return null
   }
 }
+function normalizeWikiTitle(title: string): string {
+  return title.replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
+}
 async function fetchWikimediaThumb(place: PlaceInput): Promise<string | null> {
   const override = WIKIMEDIA_FILE_OVERRIDES[place.title]
   if (override) {
@@ -234,13 +237,15 @@ async function fetchWikimediaThumb(place: PlaceInput): Promise<string | null> {
     }
 
     const data = (await res.json()) as {
-      query?: { pages?: Record<string, { thumbnail?: { source: string }; missing?: boolean }> }
+      query?: { pages?: Record<string, { title?: string; thumbnail?: { source: string }; missing?: boolean }> }
     }
 
     const pages = data.query?.pages
     if (!pages) return null
 
     for (const page of Object.values(pages)) {
+      if (page.missing || !page.title) continue
+      if (normalizeWikiTitle(page.title) !== normalizeWikiTitle(place.title)) continue
       const source = page.thumbnail?.source
       if (!source) continue
       if (!isRenderableImageUrl(source)) {
