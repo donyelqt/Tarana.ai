@@ -327,10 +327,6 @@ class TomTomRoutingService {
       if (bounds) {
         params.append('topLeft', `${bounds.topLeft.lat},${bounds.topLeft.lng}`);
         params.append('btmRight', `${bounds.bottomRight.lat},${bounds.bottomRight.lng}`);
-      } else {
-        params.append('lat', '16.4023');
-        params.append('lon', '120.5960');
-        params.append('radius', '50000'); 
       }
 
       const url = `${this.config.baseUrl}/search/2/search/${encodeURIComponent(query)}.json`;

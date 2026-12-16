@@ -60,6 +60,24 @@ describe('tomtomRouting.searchLocations view param', () => {
     expect(results[0].name).toBe('Burnham Park');
   });
 
+  it('does not geofence to Baguio when the caller sends no bounds', async () => {
+    const seenUrls: string[] = [];
+    global.fetch = jest.fn(async (url: unknown) => {
+      seenUrls.push(String(url));
+      return {
+        ok: true,
+        json: async () => cannedSearchResponse(),
+      };
+    }) as unknown as typeof fetch;
+
+    await tomtomRoutingService.searchLocations('Manila Ocean Park');
+
+    const url = new URL(seenUrls[0]);
+    expect(url.searchParams.get('lat')).toBeNull();
+    expect(url.searchParams.get('lon')).toBeNull();
+    expect(url.searchParams.get('radius')).toBeNull();
+  });
+
   it('keeps an explicit caller countrySet while still pinning view', async () => {
     const seenUrls: string[] = [];
     global.fetch = jest.fn(async (url: unknown) => {
