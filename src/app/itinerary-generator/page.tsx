@@ -2,11 +2,11 @@
 
 import Sidebar from "../../components/Sidebar";
 import { useSidebarCollapsed } from "@/components/Sidebar";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { taranaai } from "../../../public";
-import { fetchWeatherData } from "./utils/weatherUtils";
 import { useItineraryForm } from "./hooks/useItineraryForm";
 import { useItineraryGenerator } from "./hooks/useItineraryGenerator";
+import { useCityWeather } from "./hooks/useCityWeather";
 import ItineraryForm from "./components/ItineraryForm";
 import ItineraryPreview from "./components/ItineraryPreview";
 import Link from "next/link";
@@ -17,12 +17,10 @@ import {
   interests 
 } from "./data/itineraryData";
 import { FormData } from "./types";
-import { WeatherData } from "@/lib/core";
-import { getCityCenter, CITY_CONFIGS } from "@/lib/data/cityConfig";
+import { CITY_CONFIGS } from "@/lib/data/cityConfig";
 
 export default function ItineraryGenerator() {
   const { contentClass } = useSidebarCollapsed();
-  const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   
   const {
     budget,
@@ -48,6 +46,7 @@ export default function ItineraryGenerator() {
   
   const [trafficAware, setTrafficAware] = useState<boolean>(true);
   const [selectedCity, setSelectedCity] = useState<"baguio"|"cebu"|"manila"|"davao"|"boracay"|"el_nido"|"ph-wide"|"world">("baguio");
+  const weatherData = useCityWeather(selectedCity);
   
   const {
     generatedItinerary,
@@ -59,15 +58,6 @@ export default function ItineraryGenerator() {
     isOutOfCredits,
   } = useItineraryGenerator();
   
-  useEffect(() => {
-    const { lat, lon } = getCityCenter(selectedCity);
-    const getWeather = async () => {
-      const data = await fetchWeatherData(lat, lon);
-      setWeatherData(data);
-    };
-
-    getWeather();
-  }, [selectedCity]);
   
   const onSubmitItinerary = async (formData: FormData) => {
     if (isOutOfCredits) {
