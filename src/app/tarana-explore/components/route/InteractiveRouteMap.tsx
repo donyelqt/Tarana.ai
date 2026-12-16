@@ -5,6 +5,7 @@ import { RouteData, RouteTrafficAnalysis, LocationPoint } from '@/types/route-op
 import { createTomTomMap, getTomTomSDKStatus, resetTomTomService, changeMapStyle, type TomTomMapConfig, type MapStyle, MAP_STYLES, BAGUIO_CITY_COORDINATES, ZOOM_LEVELS, DEFAULT_MAP_PITCH } from '@/lib/integrations/tomtomMapUtils';
 import RouteAnalysisLoader from './RouteAnalysisLoader';
 import { resolveCameraTarget, applyCameraTarget } from './cameraTarget';
+import { extractRouteCoordinates, toRouteLineFeature } from './routeGeometry';
 import { Loader2 } from 'lucide-react';
 import { buildWaypointPopupHtml } from '../../lib/waypointPopupHtml';
 import { buildEndpointPopupHtml } from '../../lib/endpointPopupHtml';
@@ -612,9 +613,7 @@ export default function InteractiveRouteMap({
     alternativeRoutes.forEach((route, index) => {
       if (route.legs && Array.isArray(route.legs)) {
         try {
-          const routeCoordinates = route.legs.flatMap(leg =>
-            leg.geometry?.coordinates?.map(coord => [coord.lng, coord.lat]) || []
-          ).filter(coord => coord.length === 2 && !isNaN(coord[0]) && !isNaN(coord[1]));
+          const routeCoordinates = extractRouteCoordinates(route.legs)
 
           if (routeCoordinates.length > 0) {
             const sourceId = `route-alt-${index}`;
@@ -622,14 +621,7 @@ export default function InteractiveRouteMap({
 
             map.addSource(sourceId, {
               type: 'geojson',
-              data: {
-                type: 'Feature',
-                properties: { routeId: route.id },
-                geometry: {
-                  type: 'LineString',
-                  coordinates: routeCoordinates
-                }
-              }
+              data: toRouteLineFeature(routeCoordinates, route.id)
             });
 
             map.addLayer({
@@ -670,21 +662,12 @@ export default function InteractiveRouteMap({
 
     if (currentRoute && currentRoute.legs && Array.isArray(currentRoute.legs)) {
       try {
-        const routeCoordinates = currentRoute.legs.flatMap(leg =>
-          leg.geometry?.coordinates?.map(coord => [coord.lng, coord.lat]) || []
-        ).filter(coord => coord.length === 2 && !isNaN(coord[0]) && !isNaN(coord[1]));
+        const routeCoordinates = extractRouteCoordinates(currentRoute.legs)
 
         if (routeCoordinates.length > 0) {
           map.addSource('route-primary', {
             type: 'geojson',
-            data: {
-              type: 'Feature',
-              properties: { routeId: currentRoute.id },
-              geometry: {
-                type: 'LineString',
-                coordinates: routeCoordinates
-              }
-            }
+            data: toRouteLineFeature(routeCoordinates, currentRoute.id)
           });
 
           map.addLayer({
