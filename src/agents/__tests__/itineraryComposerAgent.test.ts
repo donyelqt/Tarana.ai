@@ -85,7 +85,7 @@ describe("ItineraryComposerAgent", () => {
     expect(updated.status).toBe("completed");
   });
 
-  it("throws when sample itinerary missing", async () => {
+  it("composes free-form when the sample itinerary is missing", async () => {
     const session = baseSession();
     const broken = updateSession(session.id, {
       retrieval: {
@@ -95,7 +95,27 @@ describe("ItineraryComposerAgent", () => {
         metadata: {},
       },
     });
+    (GuaranteedJsonEngine.generateGuaranteedJson as jest.Mock).mockResolvedValue({ structured: true });
+    (handleItineraryProcessing as jest.Mock).mockResolvedValue({ title: "Manila Free-form" });
 
-    await expect(agent.execute(broken)).rejects.toThrow("Sample itinerary not available");
+    const updated = await agent.execute(broken);
+
+    expect(GuaranteedJsonEngine.generateGuaranteedJson).toHaveBeenCalledWith(
+      "COMPOSED_PROMPT",
+      undefined,
+      expect.any(String),
+      "peak",
+      expect.any(String),
+      session.id
+    );
+    expect(handleItineraryProcessing).toHaveBeenCalledWith(
+      { structured: true },
+      "Plan",
+      2,
+      "peak",
+      undefined
+    );
+    expect(updated.status).toBe("completed");
+    expect(updated.itinerary?.json).toEqual({ title: "Manila Free-form" });
   });
 });
