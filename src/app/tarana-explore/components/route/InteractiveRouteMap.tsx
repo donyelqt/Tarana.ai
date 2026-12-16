@@ -325,14 +325,6 @@ export default function InteractiveRouteMap({
       } catch (e) {
       }
 
-      if ((map as any)._primaryRouteGlowAnimation) {
-        clearInterval((map as any)._primaryRouteGlowAnimation);
-        (map as any)._primaryRouteGlowAnimation = null;
-      }
-      if ((map as any)._altRouteGlowAnimations) {
-        (map as any)._altRouteGlowAnimations.forEach((id: any) => clearInterval(id));
-        (map as any)._altRouteGlowAnimations = [];
-      }
 
       try {
         const style = map.getStyle();
@@ -710,24 +702,6 @@ export default function InteractiveRouteMap({
             }
           });
 
-          const animateRouteGlow = () => {
-            if (map.getLayer('route-primary-glow-outer')) {
-              map.setPaintProperty('route-primary-glow-outer', 'line-opacity',
-                0.2 + 0.3 * (1 + Math.sin(Date.now() * 0.003)));
-            }
-            if (map.getLayer('route-primary-glow-middle')) {
-              map.setPaintProperty('route-primary-glow-middle', 'line-opacity',
-                0.3 + 0.5 * (1 + Math.sin(Date.now() * 0.003 + 0.5)));
-            }
-            if (map.getLayer('route-primary-glow-inner')) {
-              map.setPaintProperty('route-primary-glow-inner', 'line-opacity',
-                0.5 + 0.7 * (1 + Math.sin(Date.now() * 0.003 + 1)));
-            }
-          };
-
-          const glowAnimationId = setInterval(animateRouteGlow, 50);
-
-          (map as any)._primaryRouteGlowAnimation = glowAnimationId;
 
           map.on('mouseenter', 'route-primary', () => {
             const canvas = map.getCanvas();
