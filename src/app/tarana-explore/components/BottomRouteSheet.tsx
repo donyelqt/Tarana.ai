@@ -17,6 +17,7 @@ import {
   RouteComparison,
   TrafficLevel,
 } from '@/types/route-optimization'
+import { formatRouteDistance, formatRouteDuration } from '@/lib/routeSummary'
 
 interface BottomRouteSheetProps {
   currentRoute: RouteData | null
@@ -28,20 +29,6 @@ interface BottomRouteSheetProps {
   lastUpdated: Date | null
 }
 
-const formatDuration = (seconds: number): string => {
-  if (!seconds || seconds < 0) return '—'
-  const minutes = Math.round(seconds / 60)
-  if (minutes < 60) return `${minutes} min`
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return `${h}h ${m}m`
-}
-
-const formatDistance = (meters: number): string => {
-  if (!meters || meters < 0) return '—'
-  if (meters < 1000) return `${Math.round(meters)} m`
-  return `${(meters / 1000).toFixed(1)} km`
-}
 
 const formatArrival = (seconds: number): string => {
   const now = Date.now()
@@ -121,11 +108,11 @@ const BottomRouteSheet: React.FC<BottomRouteSheetProps> = ({
 
             <div className="mt-2 flex items-baseline gap-2 flex-wrap">
               <span className="text-2xl font-bold text-gray-900">
-                {formatDuration(summary.travelTimeInSeconds)}
+                {formatRouteDuration(summary.travelTimeInSeconds) ?? '—'}
               </span>
               <span className="text-sm text-gray-500">·</span>
               <span className="text-sm text-gray-700">
-                {formatDistance(summary.lengthInMeters)}
+                {formatRouteDistance(summary.lengthInMeters) ?? '—'}
               </span>
               <span className="text-sm text-gray-500">·</span>
               <span className="text-sm text-gray-700">
@@ -135,7 +122,7 @@ const BottomRouteSheet: React.FC<BottomRouteSheetProps> = ({
                 <>
                   <span className="text-sm text-gray-500">·</span>
                   <span className="text-sm text-red-600 font-medium">
-                    +{formatDuration(summary.trafficDelayInSeconds)} delay
+                    +{formatRouteDuration(summary.trafficDelayInSeconds)} delay
                   </span>
                 </>
               )}
@@ -160,7 +147,7 @@ const BottomRouteSheet: React.FC<BottomRouteSheetProps> = ({
                     className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-medium flex-shrink-0 transition-colors"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
-                    {formatDuration(alt.summary.travelTimeInSeconds)} · {formatDistance(alt.summary.lengthInMeters)}
+                    {formatRouteDuration(alt.summary.travelTimeInSeconds) ?? '—'} · {formatRouteDistance(alt.summary.lengthInMeters) ?? '—'}
                   </button>
                 ))}
               </div>
@@ -213,7 +200,7 @@ const BottomRouteSheet: React.FC<BottomRouteSheetProps> = ({
                       <span>Delay</span>
                     </div>
                     <div className="text-sm font-bold text-gray-900">
-                      {formatDuration(trafficAnalysis.estimatedDelay)}
+                      {formatRouteDuration(trafficAnalysis.estimatedDelay) ?? '—'}
                     </div>
                   </div>
                   <div className="bg-white rounded-lg p-2.5 border border-gray-100">
