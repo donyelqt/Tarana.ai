@@ -32,10 +32,11 @@ export const useItineraryGenerator = () => {
     callbacks: { 
       onStart?: () => void, 
       onComplete?: () => void,
-      onError?: (error: string) => void
+      onError?: (error: string) => void,
+      isCancelled?: () => boolean
     } = {}
   ) => {
-    const { onStart, onComplete, onError } = callbacks;
+    const { onStart, onComplete, onError, isCancelled } = callbacks;
 
     if (!hasCredits()) {
       const nextRefresh = balance?.nextRefresh
@@ -64,6 +65,7 @@ export const useItineraryGenerator = () => {
 
     try {
       const { itinerary, error } = await generateItinerary(formData, weatherData);
+      if (isCancelled?.()) return;
 
       if (error || !itinerary) {
         console.error("Error from generateItinerary:", error);
@@ -89,6 +91,7 @@ export const useItineraryGenerator = () => {
 
     } catch (error: any) {
       console.error("Unhandled error in handleGenerateItinerary:", error);
+      if (isCancelled?.()) return;
       if (onError) onError(error.message || "An unexpected error occurred");
 
       setGeneratedItinerary(

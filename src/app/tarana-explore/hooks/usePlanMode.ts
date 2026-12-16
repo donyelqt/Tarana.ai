@@ -48,6 +48,7 @@ export function usePlanMode() {
         await handleGenerateItinerary(formData, weatherData ?? null, {
           onStart: () => { if (generationRef.current === generation) setIsGenerating(true) },
           onComplete: () => { if (generationRef.current === generation) setIsGenerating(false) },
+          isCancelled: () => generationRef.current !== generation,
         })
       } finally {
         if (generationRef.current === generation) {
