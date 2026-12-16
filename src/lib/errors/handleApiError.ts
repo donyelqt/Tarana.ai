@@ -31,6 +31,15 @@ function toAppError(error: unknown): AppError {
     if (/not authorized|unauthori[sz]ed|not authenticated/i.test(message)) {
       return new AppError(AppErrorCodes.AUTH, 'Authentication required', 401, false, message);
     }
+    if (/NO_ROUTE_FOUND|MAP_MATCHING_FAILURE|NO_ROUTE/i.test(message)) {
+      return new AppError(
+        AppErrorCodes.VALIDATION,
+        'No drivable route between these locations. A flight or ferry is required.',
+        422,
+        false,
+        message
+      );
+    }
     if (/not found/i.test(message)) {
       return new AppError(AppErrorCodes.NOT_FOUND, 'Not found', 404, false, message);
     }

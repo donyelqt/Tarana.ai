@@ -94,10 +94,14 @@ describe("RetrievalStrategistAgent", () => {
       }
     });
 
-    it("picks honest-empty for scopes with no pool instead of borrowing another city", () => {
-      for (const cityId of ["ph-wide", "world", "paris"]) {
-        expect(agent().decideStrategy(prefs(cityId, ["food"])).strategy).toBe("honest-empty");
+    it("picks tomtom-live for the region and global scope tiles now that they have a pool", () => {
+      for (const cityId of ["ph-wide", "world"]) {
+        expect(agent().decideStrategy(prefs(cityId, ["food"])).strategy).toBe("tomtom-live");
       }
+    });
+
+    it("picks honest-empty for unknown scopes instead of borrowing another city", () => {
+      expect(agent().decideStrategy(prefs("paris", ["food"])).strategy).toBe("honest-empty");
     });
 
     it("defaults a missing city to baguio rather than going empty", () => {

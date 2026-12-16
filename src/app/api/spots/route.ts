@@ -21,7 +21,7 @@ import {
 
 
 
-const SUPPORTED = ['baguio', 'cebu', 'manila', 'davao', 'boracay', 'el_nido'] as const;
+const SUPPORTED = ['baguio', 'cebu', 'manila', 'davao', 'boracay', 'el_nido', 'ph-wide', 'world'] as const;
 
 
 const ENRICH_LIMIT = 6;

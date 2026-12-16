@@ -86,6 +86,15 @@ describe('GET /api/spots', () => {
     expect(touristPoiMock).not.toHaveBeenCalled();
   });
 
+  it('serves the region and global scope tiles instead of rejecting them', async () => {
+    touristPoiMock.mockResolvedValue([poiResult('Intramuros', 14.59, 120.97)]);
+    for (const city of ['ph-wide', 'world']) {
+      const res = await get(city);
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ success: true, city });
+    }
+  });
+
   it('serves region members with no pill (boracay/cebu stay 200)', async () => {
     touristPoiMock.mockResolvedValue([poiResult('Union Row', 10.31, 123.91)]);
     for (const city of ['boracay', 'cebu']) {

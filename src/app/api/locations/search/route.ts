@@ -52,9 +52,12 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    const countrySetParam = searchParams.get('countrySet');
+    const countrySet = typeof countrySetParam === 'string' ? countrySetParam.slice(0, 40) : undefined;
+
     const forwardedReferer = request.headers.get('referer') || request.headers.get('origin') || undefined;
 
-    const searchResults = await tomtomRoutingService.searchLocations(query.trim(), bounds, forwardedReferer);
+    const searchResults = await tomtomRoutingService.searchLocations(query.trim(), bounds, forwardedReferer, countrySet === undefined ? undefined : { countrySet });
     
     const suggestions = generateSearchSuggestions(searchResults, query);
     

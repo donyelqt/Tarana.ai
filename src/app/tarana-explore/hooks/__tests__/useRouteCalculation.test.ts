@@ -182,16 +182,16 @@ describe('useRouteCalculation.refreshTraffic', () => {
   })
 })
 
+const request = {
+  origin: ORIGIN,
+  destination: DESTINATION,
+  preferences: { routeType: 'fastest', vehicleType: 'car' },
+} as never
+
 describe('useRouteCalculation.calculate staleness', () => {
   beforeEach(() => {
     fetchMock.mockReset()
   })
-
-  const request = {
-    origin: ORIGIN,
-    destination: DESTINATION,
-    preferences: { routeType: 'fastest', vehicleType: 'car' },
-  } as never
 
   it('ignores a slow earlier response after a newer calculation wins', async () => {
     const { result } = renderHook(() => useRouteCalculation())
@@ -230,5 +230,42 @@ describe('useRouteCalculation.calculate staleness', () => {
       await calc
     })
     expect(result.current.state.currentRoute).toBeNull()
+  })
+})
+
+describe('useRouteCalculation error surfacing', () => {
+  beforeEach(() => {
+    fetchMock.mockReset()
+  })
+
+  it('surfaces the server message for a cross-island failure instead of status text', async () => {
+    const { result } = renderHook(() => useRouteCalculation())
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      statusText: 'Unprocessable Entity',
+      json: async () => ({ error: 'No drivable route between these locations. A flight or ferry is required.' }),
+    })
+
+    await act(async () => {
+      await result.current.calculate(request)
+    })
+
+    expect(result.current.state.error).toBe('No drivable route between these locations. A flight or ferry is required.')
+    expect(result.current.state.currentRoute).toBeNull()
+  })
+
+  it('falls back to status text when the error body is not JSON', async () => {
+    const { result } = renderHook(() => useRouteCalculation())
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      statusText: 'Internal Server Error',
+      json: async () => { throw new SyntaxError('Unexpected token') },
+    })
+
+    await act(async () => {
+      await result.current.calculate(request)
+    })
+
+    expect(result.current.state.error).toBe('Internal Server Error')
   })
 })

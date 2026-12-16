@@ -45,4 +45,36 @@ describe('handleApiError', () => {
       requestId
     );
   });
+
+  it('maps a no-route failure to 422 instead of a generic 500', () => {
+    const response = handleApiError(
+      new Error('TomTom API error: 400 Bad Request (NO_ROUTE_FOUND: No route found)'),
+      request()
+    );
+
+    expect(response.status).toBe(422);
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      expect.stringContaining('drivable route'),
+      expect.objectContaining({ retryable: false }),
+      requestId
+    );
+  });
+
+  it('maps an unmatchable destination to 422 instead of a generic 500', () => {
+    const response = handleApiError(
+      new Error('TomTom API error: 400 Bad Request (MAP_MATCHING_FAILURE: Cannot match)'),
+      request()
+    );
+
+    expect(response.status).toBe(422);
+  });
+
+  it('keeps a genuine upstream failure at 500', () => {
+    const response = handleApiError(
+      new Error('TomTom API error: 500 Internal Server Error'),
+      request()
+    );
+
+    expect(response.status).toBe(500);
+  });
 });
