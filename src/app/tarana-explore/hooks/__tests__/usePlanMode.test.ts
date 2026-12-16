@@ -4,6 +4,7 @@ const generateItineraryMock = jest.fn()
 const fetchWeatherMock = jest.fn()
 let mockGeneratedItinerary: unknown = null
 const setGeneratedItineraryMock = jest.fn((value: unknown) => { mockGeneratedItinerary = value })
+const setFormSnapshotMock = jest.fn()
 
 jest.mock('@/app/itinerary-generator/hooks/useItineraryGenerator', () => ({
   useItineraryGenerator: () => ({
@@ -11,7 +12,7 @@ jest.mock('@/app/itinerary-generator/hooks/useItineraryGenerator', () => ({
     handleGenerateItinerary: generateItineraryMock,
     handleSaveItinerary: jest.fn(),
     setGeneratedItinerary: setGeneratedItineraryMock,
-    setFormSnapshot: jest.fn(),
+    setFormSnapshot: setFormSnapshotMock,
     isOutOfCredits: false,
     isCheckingCredits: false,
     creditBalance: null,
@@ -163,5 +164,17 @@ describe('usePlanMode generation lifecycle', () => {
     rerender()
 
     expect(result.current.itinerary).toBeNull()
+  })
+
+  it('clears the generator form snapshot when the plan is cleared', async () => {
+    fetchWeatherMock.mockResolvedValue(clearWeather)
+    const { result } = renderHook(() => usePlanMode())
+
+    await act(async () => { await result.current.generate(formData) })
+    setFormSnapshotMock.mockClear()
+    act(() => { result.current.clearPlan() })
+
+    expect(setFormSnapshotMock).toHaveBeenCalledWith(null)
+    expect(result.current.formSnapshot).toBeNull()
   })
 })

@@ -65,8 +65,9 @@ export function usePlanMode() {
     generationActiveRef.current = false
     setIsGenerating(false)
     setFormSnapshot(null)
+    setGalaSnapshot(null)
     setGeneratedItinerary(null)
-  }, [setGeneratedItinerary])
+  }, [setGeneratedItinerary, setGalaSnapshot])
 
   return {
     formSnapshot,
