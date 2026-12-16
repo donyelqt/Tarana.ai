@@ -9,6 +9,19 @@ describe("buildDetailedPrompt city scoping", () => {
     expect(text).toContain("(manila)");
   });
 
+  it("does not throw when the sample itinerary is null for a non-Baguio city", () => {
+    const text = buildDetailedPrompt("food trip", null, {}, [], 2, undefined, undefined, true, "manila");
+    expect(text).toContain("Manila");
+    expect(text).toContain("(manila)");
+  });
+
+  it("does not forbid new activities when no sample activities were provided", () => {
+    const text = buildDetailedPrompt("food trip", null, {}, [], 2, undefined, undefined, true, "manila");
+    expect(text).not.toContain("No new activities may be introduced");
+    expect(text).not.toContain("insufficient data");
+    expect(text).toContain("well-known attractions in Manila");
+  });
+
   it("keeps Baguio scoping when cityId is baguio", () => {
     const text = buildDetailedPrompt("food trip", sample, {}, [], 2, undefined, undefined, true, "baguio");
     expect(text).toContain("Baguio");

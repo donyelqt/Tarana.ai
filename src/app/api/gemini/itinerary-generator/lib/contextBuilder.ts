@@ -3,15 +3,16 @@ import { INTEREST_DETAILS, WEATHER_CONTEXTS } from "./config";
 import { getCityConfig } from "@/lib/data/cityConfig";
 import type { WeatherCondition } from "../types/types";
 
-export function buildTrafficAwareContext(activities: any[], restrictToProvided: boolean = true): string {
-  const activitiesWithTraffic = activities.filter((activity: any) => activity.trafficAnalysis);
+export function buildTrafficAwareContext(activities: any[] | undefined, restrictToProvided: boolean = true): string {
+  const activityList = Array.isArray(activities) ? activities : [];
+  const activitiesWithTraffic = activityList.filter((activity: any) => activity.trafficAnalysis);
 
   const veryLow = activitiesWithTraffic.filter((a: any) => a.trafficAnalysis?.realTimeTraffic?.trafficLevel === 'VERY_LOW').length;
   const low = activitiesWithTraffic.filter((a: any) => a.trafficAnalysis?.realTimeTraffic?.trafficLevel === 'LOW').length;
   const moderate = activitiesWithTraffic.filter((a: any) => a.trafficAnalysis?.realTimeTraffic?.trafficLevel === 'MODERATE').length;
 
-  const restrictionNote = restrictToProvided
-    ? `Only use the pre-filtered list (${activities.length} items). No new activities may be introduced.`
+  const restrictionNote = restrictToProvided && activityList.length > 0
+    ? `Only use the pre-filtered list (${activityList.length} items). No new activities may be introduced.`
     : '';
 
   return [
@@ -94,7 +95,7 @@ export function buildDetailedPrompt(
 
     const sampleItineraryContext = curatedActivities && curatedActivities.length > 0
       ? `EXCLUSIVE ACTIVITY LIST: ${JSON.stringify({ activities: curatedActivities })}\nRULE: Recommend only activities present in this list. Do not invent items.`
-      : "ERROR: No activities found in database. Return an error message stating insufficient data.";
+      : `No curated activity list is available for this request. Recommend well-known attractions in ${cityName} that match the visitor's interests, budget, and time available.`;
 
     let interestsContext = "";
     if (interests && Array.isArray(interests) && interests.length > 0 && !interests.includes("Random")) {
