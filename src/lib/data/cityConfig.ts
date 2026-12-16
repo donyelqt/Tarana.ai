@@ -92,8 +92,8 @@ export const CITY_CONFIGS: Record<CityId, CityConfig> = {
   world: {
     id: "world",
     name: "World",
-    center: { lat: 0, lon: 0 },
-    bounds: { north: 85, south: -85, east: 180, west: -180 },
+    center: { lat: 48.8566, lon: 2.3522 },
+    bounds: { north: 60.0, south: -40.0, east: 150.0, west: -130.0 },
     timezone: "UTC",
     countrySet: "",
     language: "en-US",

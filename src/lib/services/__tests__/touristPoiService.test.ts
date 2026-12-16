@@ -327,3 +327,26 @@ describe('touristPoiService.getTouristPois cache hygiene', () => {
     expect(d.searchPois).not.toHaveBeenCalled();
   });
 });
+
+describe('touristPoiService wide scopes', () => {
+  it('does not send the scope display name as a search term for the world scope', async () => {
+    const d = deps({ searchPois: jest.fn().mockResolvedValue([poi()]) });
+    await getTouristPois('world', 50, d);
+
+    const queries: string[] = d.searchPois.mock.calls.map((call: unknown[]) => String(call[0]));
+    expect(queries.length).toBe(TOURIST_QUERY_BUCKETS.length);
+    for (const query of queries) {
+      expect(query).toBe(TOURIST_QUERY_BUCKETS.find((bucket) => query.startsWith(bucket)) ?? query);
+      expect(query).not.toContain('World');
+    }
+  });
+
+  it('does not send a planet-wide bounding box for the world scope', async () => {
+    const d = deps({ searchPois: jest.fn().mockResolvedValue([poi()]) });
+    await getTouristPois('world', 50, d);
+
+    const bounds = d.searchPois.mock.calls[0][1];
+    expect(bounds.topLeft.lat).toBeLessThan(85);
+    expect(bounds.bottomRight.lat).toBeGreaterThan(-85);
+  })
+})
