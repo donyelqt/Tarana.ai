@@ -14,7 +14,7 @@ import { TrafficBadge } from './ui';
 
 const TOP_PICKS = 3;
 
-const SPOT_CITIES: CityId[] = ['baguio', 'cebu', 'manila', 'davao', 'boracay', 'el_nido'];
+const SPOT_CITIES: CityId[] = ['baguio', 'cebu', 'manila', 'davao', 'boracay', 'el_nido', 'ph-wide', 'world'];
 
 export default function Spots() {
   const [city, setCity] = useState<CityId>('baguio');
