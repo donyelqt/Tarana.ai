@@ -65,6 +65,7 @@ export default function InteractiveRouteMap({
   const lastZoomSignalRef = useRef<number | undefined>(undefined);
   const initialCenterRef = useRef<[number, number] | null>(initialCenter);
   const mapInstanceRef = useRef<any>(null);
+  const mapInitializingRef = useRef(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isSdkLoaded, setIsSdkLoaded] = useState(false);
@@ -121,9 +122,10 @@ export default function InteractiveRouteMap({
   }, [tiltOn, isMapLoaded]);
 
   const initializeMap = useCallback(async () => {
-    if (!mapRef.current || mapInstanceRef.current) {
+    if (!mapRef.current || mapInstanceRef.current || mapInitializingRef.current) {
       return;
     }
+    mapInitializingRef.current = true;
 
     try {
 
@@ -171,6 +173,8 @@ export default function InteractiveRouteMap({
         }
         mapInstanceRef.current = null;
       }
+    } finally {
+      mapInitializingRef.current = false;
     }
   }, []);
 
