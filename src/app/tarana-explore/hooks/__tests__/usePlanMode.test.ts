@@ -2,13 +2,15 @@ import { renderHook, act, waitFor } from '@testing-library/react'
 
 const generateItineraryMock = jest.fn()
 const fetchWeatherMock = jest.fn()
+let mockGeneratedItinerary: unknown = null
+const setGeneratedItineraryMock = jest.fn((value: unknown) => { mockGeneratedItinerary = value })
 
 jest.mock('@/app/itinerary-generator/hooks/useItineraryGenerator', () => ({
   useItineraryGenerator: () => ({
-    generatedItinerary: null,
+    generatedItinerary: mockGeneratedItinerary,
     handleGenerateItinerary: generateItineraryMock,
     handleSaveItinerary: jest.fn(),
-    setGeneratedItinerary: jest.fn(),
+    setGeneratedItinerary: setGeneratedItineraryMock,
     setFormSnapshot: jest.fn(),
     isOutOfCredits: false,
     isCheckingCredits: false,
@@ -106,6 +108,8 @@ describe('usePlanMode request body', () => {
 describe('usePlanMode generation lifecycle', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockGeneratedItinerary = null
+    setGeneratedItineraryMock.mockClear()
     generateItineraryMock.mockResolvedValue(undefined)
   })
 
@@ -135,5 +139,29 @@ describe('usePlanMode generation lifecycle', () => {
     expect(generateItineraryMock).not.toHaveBeenCalled()
     expect(result.current.formSnapshot).toBeNull()
     expect(result.current.isGenerating).toBe(false)
+  })
+
+  it('does not resurrect the itinerary when cleared while generation is in flight', async () => {
+    fetchWeatherMock.mockResolvedValue(clearWeather)
+    let resolveGeneration!: () => void
+    generateItineraryMock.mockImplementationOnce(
+      (_formData: unknown, _weather: unknown, callbacks: { isCancelled?: () => boolean }) =>
+        new Promise<void>((resolve) => {
+          resolveGeneration = () => {
+            if (!callbacks.isCancelled?.()) setGeneratedItineraryMock({ title: 'Late plan' })
+            resolve()
+          }
+        }),
+    )
+    const { result, rerender } = renderHook(() => usePlanMode())
+
+    let pending!: Promise<void>
+    act(() => { pending = result.current.generate(formData) })
+    await waitFor(() => expect(generateItineraryMock).toHaveBeenCalled())
+    act(() => { result.current.clearPlan() })
+    await act(async () => { resolveGeneration(); await pending })
+    rerender()
+
+    expect(result.current.itinerary).toBeNull()
   })
 })
