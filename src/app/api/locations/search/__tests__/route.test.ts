@@ -63,7 +63,7 @@ describe('GET /api/locations/search', () => {
       expect.objectContaining({ entryPoint: '/api/locations/search', resultCount: 1 }),
       expect.any(String)
     );
-    expect(searchMock).toHaveBeenCalledWith('Baguio', undefined, undefined);
+    expect(searchMock).toHaveBeenCalledWith('Baguio', undefined, undefined, undefined);
   });
 
   it('logs malformed bounds without logging the raw parameter', async () => {
@@ -76,6 +76,18 @@ describe('GET /api/locations/search', () => {
       expect.any(String)
     );
     expect(JSON.stringify(mockLogger.warn.mock.calls[0][1])).not.toContain('{invalid-json');
+  });
+
+  it('omits the country filter when the caller asks for a global scope', async () => {
+    const url = new URL('http://localhost/api/locations/search');
+    url.searchParams.set('q', 'Eiffel Tower');
+    url.searchParams.set('countrySet', '');
+    const req = { url: url.toString(), headers: new Headers() } as unknown as NextRequest;
+
+    const response = await GET(req);
+
+    expect(response.status).toBe(200);
+    expect(searchMock).toHaveBeenCalledWith('Eiffel Tower', undefined, undefined, { countrySet: '' });
   });
 
   it('rejects short queries before calling the upstream service', async () => {

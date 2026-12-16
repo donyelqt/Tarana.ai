@@ -1,9 +1,9 @@
 import { isWithinCityBounds } from '@/lib/data/cityConfig';
 import type { SearchResult } from '@/types/route-optimization';
 
-export type TargetCityId = 'cebu' | 'manila' | 'davao' | 'boracay' | 'el_nido';
+export type TargetCityId = 'cebu' | 'manila' | 'davao' | 'boracay' | 'el_nido' | 'ph-wide' | 'world';
 
-export const TARGET_CITY_IDS: readonly TargetCityId[] = ['cebu', 'manila', 'davao', 'boracay', 'el_nido'];
+export const TARGET_CITY_IDS: readonly TargetCityId[] = ['cebu', 'manila', 'davao', 'boracay', 'el_nido', 'ph-wide', 'world'];
 
 export const TOURIST_POI_TARGET = 50;
 

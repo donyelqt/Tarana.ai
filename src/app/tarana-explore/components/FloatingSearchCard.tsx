@@ -155,9 +155,12 @@ function useLocationSearch() {
         const controller = new AbortController()
         abort.current = controller
         try {
-          const res = await fetch(`/api/locations/search?q=${encodeURIComponent(q)}`, {
-            signal: controller.signal,
-          })
+          const res = await fetch(
+            `/api/locations/search?q=${encodeURIComponent(q)}&countrySet=`,
+            {
+              signal: controller.signal,
+            }
+          )
           const data = res.ok ? await res.json() : null
           if (id !== seq.current) return
           setResults(Array.isArray(data?.results) ? data.results : [])
