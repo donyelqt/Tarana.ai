@@ -38,11 +38,8 @@ declare global {
 }
 
 const TOMTOM_CONFIG = {
-  SDK_VERSION: '6.25.0',
-  BASE_URL: 'https://api.tomtom.com/maps-sdk-for-web/cdn/6.x',
   RETRY_ATTEMPTS: 3,
   RETRY_DELAY: 1000,
-  INITIALIZATION_TIMEOUT: 10000
 };
 
 export default function InteractiveRouteMap({
@@ -75,7 +72,6 @@ export default function InteractiveRouteMap({
   const [retryCount, setRetryCount] = useState(0);
   const [currentMapStyle, setCurrentMapStyle] = useState<MapStyle>(externalStyle ?? 'main');
   const [isChangingStyle, setIsChangingStyle] = useState(false);
-  const plottedRouteCountRef = useRef(0);
   const markersRef = useRef<any[]>([]);
 
   useEffect(() => {
@@ -662,7 +658,6 @@ export default function InteractiveRouteMap({
         console.warn('Error adding primary route:', error);
       }
     }
-    plottedRouteCountRef.current = alternativeRoutes.length;
   }, [currentRoute?.id, alternativeRoutes.map(r => r.id).join(','), origin?.lat, origin?.lng, destination?.lat, destination?.lng, waypoints.map(w => `${w.lat},${w.lng},${w.name},${w.imageSrc ?? ''},${w.desc ?? ''}`).join(';'), isMapLoaded, planMode, currentMapStyle]);
 
 
@@ -686,7 +681,6 @@ export default function InteractiveRouteMap({
 
   return (
     <div className="relative h-full w-full bg-gray-100">
-      {}
       <div ref={mapRef} className="w-full h-full">
         {!isMapLoaded && !mapError && (
           <div className="h-full flex items-center justify-center bg-muted/50">
@@ -710,14 +704,12 @@ export default function InteractiveRouteMap({
         )}
       </div>
 
-      {}
       {isLoading && isMapLoaded && (
         <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-10">
           <RouteAnalysisLoader size="md" text="Analyzing routes..." showText={true} />
         </div>
       )}
 
-      {isMapLoaded && null }
     </div>
   );
 }
