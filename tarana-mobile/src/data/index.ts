@@ -913,9 +913,9 @@ function convertTo24Hour(timeStr: string): number {
   return hour24 * 100 + parseInt(minute);
 }
 
-function isCurrentlyPeakHours(peakHoursStr: string): boolean {
-  const manilaTime = new Date(new Date().toLocaleString('en-US', { timeZone: getCityTimezone('baguio') }));
-  const currentTime24 = manilaTime.getHours() * 100 + manilaTime.getMinutes();
+function isCurrentlyPeakHours(peakHoursStr: string, cityId: string): boolean {
+  const spotTime = new Date(new Date().toLocaleString('en-US', { timeZone: getCityTimezone(cityId) }));
+  const currentTime24 = spotTime.getHours() * 100 + spotTime.getMinutes();
   const periods = parsePeakPeriods(peakHoursStr);
   for (const period of periods) {
     const startTime = convertTo24Hour(period.start);
@@ -931,9 +931,9 @@ function isCurrentlyPeakHours(peakHoursStr: string): boolean {
   return false;
 }
 
-export function trafficForSpot(peakHours: string | null | undefined): SpotTraffic | null {
+export function trafficForSpot(peakHours: string | null | undefined, cityId: string): SpotTraffic | null {
   if (!peakHours) return null;
-  const isPeak = isCurrentlyPeakHours(peakHours);
+  const isPeak = isCurrentlyPeakHours(peakHours, cityId);
   if (isPeak) return 'SEVERE';
   return 'MODERATE';
 }
@@ -954,8 +954,8 @@ export async function fetchSpotCards(cityId: string): Promise<SpotView[]> {
       ...s,
       distance: formatDistanceKm(km),
       time: estimateMinutes(km),
-      ...(s.traffic || trafficForSpot(s.peakHours)
-        ? { traffic: (s.traffic ?? trafficForSpot(s.peakHours)) as SpotTraffic }
+      ...(s.traffic || trafficForSpot(s.peakHours, cityId)
+        ? { traffic: (s.traffic ?? trafficForSpot(s.peakHours, cityId)) as SpotTraffic }
         : {}),
     });
   }

@@ -27,12 +27,12 @@ import {
   type SpotView,
   type Weather,
 } from '../data';
-import { CITY_CONFIGS, type CityId } from 'tarana-web/data/cityConfig';
+import { CITY_CONFIGS, getCityCenter, type CityId } from 'tarana-web/data/cityConfig';
 import { manilaDaypart, SpotPhoto, spotCardStyles, TrafficBadge, GRADIENT } from './ui';
 import { MapPinIcon, SearchIcon, ChevronRightIcon, UtensilsIcon } from './icons';
 import Thumb from './Thumb';
 
-const CITIES: CityId[] = ['baguio', 'cebu', 'manila', 'davao', 'boracay', 'el_nido'];
+const CITIES: CityId[] = ['baguio', 'cebu', 'manila', 'davao', 'boracay', 'el_nido', 'ph-wide', 'world'];
 
 
 type HomeNav = {
@@ -65,7 +65,8 @@ export default function Home({ navigation }: { navigation: HomeNav }) {
       const [trips, meals] = await Promise.all([listTrips(id), listMeals(id)]);
       setTripCount(trips.length);
       setCafeCount(meals.length);
-      fetchWeather(16.4023, 120.596)
+      const center = getCityCenter(city);
+      fetchWeather(center.lat, center.lon)
         .then((w) => {
           if (w.temperature != null || w.condition) setWeather(w);
         })
@@ -73,7 +74,7 @@ export default function Home({ navigation }: { navigation: HomeNav }) {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load your hub.');
     }
-  }, []);
+  }, [city]);
 
   const loadSpots = useCallback(async (cityId: CityId) => {
     setSpotsLoading(true);
@@ -169,7 +170,7 @@ export default function Home({ navigation }: { navigation: HomeNav }) {
               {weather.temperature != null ? `${Math.round(weather.temperature)}°C` : '—'}
             </Text>
             <Text style={styles.weatherCond}>
-              {[weather.condition, 'Baguio now'].filter(Boolean).join(' · ')}
+              {[weather.condition, `${CITY_CONFIGS[city].name.replace(/ City$/, '')} now`].filter(Boolean).join(' · ')}
             </Text>
           </View>
         </View>
