@@ -142,9 +142,6 @@ function getUnsplashKey(): string | null {
   return process.env.UNSPLASH_ACCESS_KEY || process.env.NEXT_PUBLIC_UNSPLASH_ACCESS_KEY || null
 }
 
-function getTomTomKey(): string | null {
-  return process.env.TOMTOM_API_KEY || process.env.NEXT_PUBLIC_TOMTOM_API_KEY || null
-}
 
 
 const WIKIMEDIA_FILE_OVERRIDES: Record<string, string> = {
@@ -262,11 +259,6 @@ async function fetchWikimediaThumb(place: PlaceInput): Promise<string | null> {
   }
 }
 
-function getTomTomStaticMap(lat: number, lon: number): string | null {
-  const key = getTomTomKey()
-  if (!key || lat == null || lon == null) return null
-  return `https://api.tomtom.com/map/1/staticimage?key=${key}&center=${lon},${lat}&zoom=15&format=jpg&layer=basic&style=main&width=600&height=400&view=Unified`
-}
 
 
 export async function getAccurateImageForPlace(place: PlaceInput): Promise<string | null> {
@@ -294,14 +286,6 @@ export async function getAccurateImageForPlace(place: PlaceInput): Promise<strin
     return unsplash
   }
 
-  if (place.lat != null && place.lon != null) {
-    const tomtom = getTomTomStaticMap(place.lat, place.lon)
-    if (tomtom) {
-      console.log(`🖼️ Image for "${place.title}": tier=tomtom-static-map → rejected (not a photo)`)
-      return null
-    }
-    console.warn(`🖼️ Tier3 TomTom: miss "${place.title}" (missing-key: TOMTOM_API_KEY not set)`)
-  }
 
   console.log(`🖼️ Image for "${place.title}": tier=no-photo → null (logo fallback)`)
   return null
