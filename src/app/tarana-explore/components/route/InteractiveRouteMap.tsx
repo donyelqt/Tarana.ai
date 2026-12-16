@@ -6,6 +6,7 @@ import { createTomTomMap, getTomTomSDKStatus, resetTomTomService, changeMapStyle
 import RouteAnalysisLoader from './RouteAnalysisLoader';
 import { resolveCameraTarget, applyCameraTarget } from './cameraTarget';
 import { extractRouteCoordinates, toRouteLineFeature } from './routeGeometry';
+import { clearPlottedMapState } from './teardown';
 import { Loader2 } from 'lucide-react';
 import { buildWaypointPopupHtml } from '../../lib/waypointPopupHtml';
 import { buildEndpointPopupHtml } from '../../lib/endpointPopupHtml';
@@ -308,56 +309,7 @@ export default function InteractiveRouteMap({
 
     if (isChangingStyle) return;
 
-    try {
-      if (markersRef.current.length > 0) {
-        markersRef.current.forEach((marker: any) => {
-          try {
-            marker.remove();
-          } catch (error) {
-            console.warn('Failed to remove marker:', error);
-          }
-        });
-        markersRef.current = [];
-      }
-
-      try {
-        const remainingMarkers = (map as any).getMarkers?.() || [];
-        remainingMarkers.forEach((marker: any) => marker.remove());
-      } catch (e) {
-      }
-
-
-      try {
-        const style = map.getStyle();
-        if (style && style.layers) {
-          style.layers.forEach((layer: any) => {
-            if (layer.id.startsWith('route-') || layer.id.includes('glow')) {
-              try {
-                map.removeLayer(layer.id);
-              } catch (e) {
-                console.warn(`Failed to remove layer ${layer.id}:`, e);
-              }
-            }
-          });
-        }
-
-        if (style && style.sources) {
-          Object.keys(style.sources).forEach((sourceId: string) => {
-            if (sourceId.startsWith('route-')) {
-              try {
-                map.removeSource(sourceId);
-              } catch (e) {
-                console.warn(`Failed to remove source ${sourceId}:`, e);
-              }
-            }
-          });
-        }
-      } catch (scanError) {
-        console.warn('Error scanning/removing layers:', scanError);
-      }
-    } catch (error) {
-      console.warn('Error during map cleanup:', error);
-    }
+    clearPlottedMapState(map, markersRef)
 
     try {
         if (origin && window.tt.Marker && window.tt.Popup) {
