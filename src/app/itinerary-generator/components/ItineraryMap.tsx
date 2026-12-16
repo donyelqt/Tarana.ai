@@ -32,6 +32,7 @@ export default function ItineraryMap({ activities, className = "", height = "320
     async function init() {
       if (!containerRef.current) return;
       if (points.length === 0) return;
+      setError(null);
 
       const apiKey = (process.env.NEXT_PUBLIC_TOMTOM_API_KEY as string) || (process.env.TOMTOM_API_KEY as string) || "";
       if (!apiKey) {
@@ -56,7 +57,7 @@ export default function ItineraryMap({ activities, className = "", height = "320
           maxZoom: ZOOM_LEVELS.BUILDING,
         });
 
-        if (cancelled) return;
+        if (cancelled) { try { map.remove(); } catch {} return; }
         mapRef.current = map;
 
         if (points.length > 1 && map.fitBounds) {
@@ -115,7 +116,7 @@ export default function ItineraryMap({ activities, className = "", height = "320
           });
         }
       } catch (e: any) {
-        setError(e?.message || "Failed to load map");
+        if (!cancelled) setError(e?.message || "Failed to load map");
       }
     }
 
@@ -140,13 +141,13 @@ export default function ItineraryMap({ activities, className = "", height = "320
     );
   }
 
-  if (error) {
-    return (
-      <div className={`rounded-xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-600 ${className}`} style={{ height }}>
-        {error}
-      </div>
-    );
-  }
-
-  return <div ref={containerRef} className={`rounded-xl overflow-hidden border border-gray-200 ${className}`} style={{ height, minHeight: height }} />;
+  return (
+    <div ref={containerRef} className={`relative rounded-xl overflow-hidden border border-gray-200 ${className}`} style={{ height, minHeight: height }}>
+      {error && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-600">
+          {error}
+        </div>
+      )}
+    </div>
+  );
 }
