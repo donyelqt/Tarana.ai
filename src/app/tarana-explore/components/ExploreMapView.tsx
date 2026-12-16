@@ -269,7 +269,6 @@ const ExploreMapView: React.FC = () => {
         initialCenter={destination ? [destination.lng, destination.lat] : null}
         currentRoute={state.currentRoute}
         alternativeRoutes={state.alternativeRoutes}
-        trafficConditions={state.trafficConditions}
         
         
         
