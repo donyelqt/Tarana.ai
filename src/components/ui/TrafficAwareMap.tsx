@@ -15,6 +15,7 @@ import {
   TRAFFIC_LEVEL_INFO,
   LEGEND_TRAFFIC_LEVELS
 } from '@/lib/utils/trafficColors';
+import { formatRouteDuration } from '@/lib/routeSummary';
 
 interface TrafficAwareMapProps {
   currentRoute?: RouteData | null;
@@ -205,7 +206,7 @@ export function TrafficAwareMap({
                         }}
                       />
                       <span className="text-blue-700">
-                        {Math.round(currentRoute.summary.travelTimeInSeconds / 60)}min
+                        {formatRouteDuration(currentRoute.summary.travelTimeInSeconds) ?? '—'}
                       </span>
                     </div>
                   )}
@@ -222,7 +223,7 @@ export function TrafficAwareMap({
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-gray-900">Alternative {index + 1}</span>
                   <span className="text-gray-600">
-                    {Math.round(route.summary.travelTimeInSeconds / 60)}min
+                    {formatRouteDuration(route.summary.travelTimeInSeconds) ?? '—'}
                   </span>
                 </div>
               </button>
