@@ -141,20 +141,13 @@ export default function ItineraryPreview({
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
 
   useEffect(() => {
+    if (!isLoadingItinerary) return
     const interval = setInterval(() => {
       setCurrentMessageIndex((prevIndex: number) =>
         prevIndex === loadingMessages.length - 1 ? 0 : prevIndex + 1
       );
-    }, 2500); 
-    if (isLoadingItinerary) {
-      const interval = setInterval(() => {
-        setCurrentMessageIndex((prevIndex) =>
-          (prevIndex + 1) % loadingMessages.length
-        );
-      }, 2500); 
-
-      return () => clearInterval(interval);
-    }
+    }, 2500);
+    return () => clearInterval(interval);
   }, [isLoadingItinerary]);
 
   if (isLoadingItinerary) {
