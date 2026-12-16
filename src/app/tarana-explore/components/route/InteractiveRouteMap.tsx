@@ -66,6 +66,8 @@ export default function InteractiveRouteMap({
   const initialCenterRef = useRef<[number, number] | null>(initialCenter);
   const mapInstanceRef = useRef<any>(null);
   const mapInitializingRef = useRef(false);
+  const loadRetryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const manualRetryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [mapError, setMapError] = useState<string | null>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isSdkLoaded, setIsSdkLoaded] = useState(false);
@@ -151,6 +153,10 @@ export default function InteractiveRouteMap({
       };
 
       const map = await createTomTomMap(mapConfig);
+      if (!mapRef.current) {
+        try { map.remove(); } catch {}
+        return;
+      }
       mapInstanceRef.current = map;
 
 
@@ -205,7 +211,8 @@ export default function InteractiveRouteMap({
 
         if (attempt < TOMTOM_CONFIG.RETRY_ATTEMPTS) {
           setRetryCount(attempt);
-          setTimeout(() => {
+          loadRetryTimerRef.current = setTimeout(() => {
+            loadRetryTimerRef.current = undefined;
             if (isMounted) {
               loadWithRetry(attempt + 1);
             }
@@ -221,6 +228,8 @@ export default function InteractiveRouteMap({
 
     return () => {
       isMounted = false;
+      if (loadRetryTimerRef.current) { clearTimeout(loadRetryTimerRef.current); loadRetryTimerRef.current = undefined; }
+      if (manualRetryTimerRef.current) { clearTimeout(manualRetryTimerRef.current); manualRetryTimerRef.current = undefined; }
       if (mapInstanceRef.current) {
         try {
           mapInstanceRef.current.remove();
@@ -249,7 +258,9 @@ export default function InteractiveRouteMap({
 
     resetTomTomService();
 
-    setTimeout(() => {
+    clearTimeout(manualRetryTimerRef.current);
+    manualRetryTimerRef.current = setTimeout(() => {
+      manualRetryTimerRef.current = undefined;
       initializeMap();
     }, 100);
   }, [initializeMap]);
