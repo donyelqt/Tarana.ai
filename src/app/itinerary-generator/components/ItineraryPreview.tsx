@@ -219,7 +219,7 @@ export default function ItineraryPreview({
 
         {}
         {weatherData && (
-          <div className="mb-4 p-3 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center">
+          <div className={`mb-4 p-3 rounded-2xl flex items-center ${weatherData.isFallback ? 'bg-gray-300' : 'bg-gradient-to-br from-blue-400 to-blue-600'}`}>
             <div className="flex-shrink-0 mr-2">
               <Image
                 src={getWeatherIconUrl(weatherData)}
@@ -229,8 +229,10 @@ export default function ItineraryPreview({
               />
             </div>
             <div>
-              <div className="text-sm font-medium text-white">Current Weather in {cityName || "Baguio"}</div>
-              <div className="text-xs text-gray-100">
+              <div className={`text-sm font-medium ${weatherData.isFallback ? 'text-gray-700' : 'text-white'}`}>
+                {weatherData.isFallback ? 'Weather unavailable' : `Current Weather in ${cityName || "Baguio"}`}
+              </div>
+              <div className={`text-xs ${weatherData.isFallback ? 'text-gray-600' : 'text-gray-100'}`}>
                 {getWeatherDescription(weatherData)}
               </div>
               <div className="text-xs text-gray-200 italic mt-1">

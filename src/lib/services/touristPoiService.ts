@@ -66,6 +66,7 @@ export async function getInterestPois(
   if (labels.length === 0) return [];
 
   const city = getCityConfig(cityId);
+  const regionTerm = city.id === 'world' ? '' : ` ${city.name}`;
   const bounds = {
     topLeft: { lat: city.bounds.north, lng: city.bounds.west },
     bottomRight: { lat: city.bounds.south, lng: city.bounds.east },
@@ -76,7 +77,7 @@ export async function getInterestPois(
     if (accepted.length >= limit) break;
     const term = INTEREST_QUERY_MAP[label] ?? label;
     try {
-      const batch = await deps.searchPois(`${term} ${city.name}`, bounds, {
+      const batch = await deps.searchPois(`${term}${regionTerm}`, bounds, {
         countrySet: city.countrySet,
         language: city.language,
         limit: INTEREST_RAW_LIMIT,
@@ -106,6 +107,7 @@ export async function getTouristPois(
   if (cached.length >= target) return cached.slice(0, target);
 
   const city = getCityConfig(cityId);
+  const regionTerm = city.id === 'world' ? '' : ` ${city.name}`;
   const bounds = {
     topLeft: { lat: city.bounds.north, lng: city.bounds.west },
     bottomRight: { lat: city.bounds.south, lng: city.bounds.east },
@@ -115,7 +117,7 @@ export async function getTouristPois(
   try {
     for (const bucket of TOURIST_QUERY_BUCKETS) {
       if (accepted.length >= target) break;
-      const batch = await deps.searchPois(`${bucket} ${city.name}`, bounds, {
+      const batch = await deps.searchPois(`${bucket}${regionTerm}`, bounds, {
         countrySet: city.countrySet,
         language: city.language,
         limit: TOURIST_POI_RAW_LIMIT,
