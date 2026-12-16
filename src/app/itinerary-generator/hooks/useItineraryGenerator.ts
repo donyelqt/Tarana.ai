@@ -63,6 +63,15 @@ export const useItineraryGenerator = () => {
     
     if (onStart) onStart();
 
+    const commitFallback = (title: string, description: string) => {
+      setGeneratedItinerary(
+        formData.cityId === 'baguio' || !formData.cityId
+          ? enhanceItinerary(sampleItinerary, weatherData, formData.cityId)
+          : EMPTY_ITINERARY
+      );
+      toast({ title, description, variant: "destructive" });
+    };
+
     try {
       const { itinerary, error } = await generateItinerary(formData, weatherData);
       if (isCancelled?.()) return;
@@ -70,18 +79,7 @@ export const useItineraryGenerator = () => {
       if (error || !itinerary) {
         console.error("Error from generateItinerary:", error);
         if (onError) onError(error || "Unknown error generating itinerary");
-        
-        setGeneratedItinerary(
-          formData.cityId === 'baguio' || !formData.cityId
-            ? enhanceItinerary(sampleItinerary, weatherData, formData.cityId)
-            : EMPTY_ITINERARY
-        );
-        
-        toast({
-          title: "Using Sample Data",
-          description: error || "An error occurred. Using sample data instead.",
-          variant: "destructive",
-        });
+        commitFallback("Using Sample Data", error || "An error occurred. Using sample data instead.");
         return;
       }
 
@@ -94,17 +92,7 @@ export const useItineraryGenerator = () => {
       if (isCancelled?.()) return;
       if (onError) onError(error.message || "An unexpected error occurred");
 
-      setGeneratedItinerary(
-        formData.cityId === 'baguio' || !formData.cityId
-          ? enhanceItinerary(sampleItinerary, weatherData, formData.cityId)
-          : EMPTY_ITINERARY
-      );
-      
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred. Using sample data instead.",
-        variant: "destructive",
-      });
+      commitFallback("Error", "An unexpected error occurred. Using sample data instead.");
     } finally {
       if (onComplete) onComplete();
     }

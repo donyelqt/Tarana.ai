@@ -105,4 +105,41 @@ describe('useItineraryGenerator cancellation guard', () => {
     expect(result.current.generatedItinerary).toEqual(itinerary)
     expect(refetchCreditsMock).toHaveBeenCalledTimes(1)
   })
+
+  it('commits the sample fallback with its toast on service error for baguio', async () => {
+    generateMock.mockResolvedValueOnce({ itinerary: null, error: 'service down' })
+    const { result } = renderHook(() => useItineraryGenerator())
+
+    await act(async () => {
+      await result.current.handleGenerateItinerary(formData, null, {})
+    })
+
+    expect(result.current.generatedItinerary).not.toBeNull()
+    expect(result.current.generatedItinerary?.items.length).toBeGreaterThan(0)
+    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ title: 'Using Sample Data' }))
+  })
+
+  it('commits the empty fallback for a non-baguio city on service error', async () => {
+    generateMock.mockResolvedValueOnce({ itinerary: null, error: 'service down' })
+    const { result } = renderHook(() => useItineraryGenerator())
+
+    await act(async () => {
+      await result.current.handleGenerateItinerary({ ...formData, cityId: 'manila' as const }, null, {})
+    })
+
+    expect(result.current.generatedItinerary).toEqual({ title: '', subtitle: '', items: [] })
+  })
+
+  it('commits the sample fallback with the Error toast when generation throws', async () => {
+    generateMock.mockRejectedValueOnce(new Error('network exploded'))
+    const { result } = renderHook(() => useItineraryGenerator())
+
+    await act(async () => {
+      await result.current.handleGenerateItinerary(formData, null, {})
+    })
+
+    expect(result.current.generatedItinerary).not.toBeNull()
+    expect(result.current.generatedItinerary?.items.length).toBeGreaterThan(0)
+    expect(toastMock).toHaveBeenCalledWith(expect.objectContaining({ title: 'Error' }))
+  })
 })
