@@ -70,11 +70,14 @@ export default function InteractiveRouteMap({
   const manualRetryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onRouteSelectRef = useRef(onRouteSelect);
   onRouteSelectRef.current = onRouteSelect;
+  const currentMapStyle = externalStyle ?? 'main';
+  const styleRef = useRef<MapStyle>(currentMapStyle);
+  styleRef.current = currentMapStyle;
+  const appliedStyleRef = useRef<MapStyle>(currentMapStyle);
   const [mapError, setMapError] = useState<string | null>(null);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isSdkLoaded, setIsSdkLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const [currentMapStyle, setCurrentMapStyle] = useState<MapStyle>(externalStyle ?? 'main');
   const [isChangingStyle, setIsChangingStyle] = useState(false);
   const markersRef = useRef<any[]>([]);
 
@@ -146,7 +149,7 @@ export default function InteractiveRouteMap({
         container: mapRef.current,
         center: openOn ?? BAGUIO_CITY_COORDINATES,
         zoom: openOn ? ZOOM_LEVELS.STREET : ZOOM_LEVELS.CITY,
-        style: currentMapStyle,
+        style: styleRef.current,
         enable3D: false,
         enableTerrain: false,
         worldView: true, 
@@ -159,6 +162,7 @@ export default function InteractiveRouteMap({
         try { map.remove(); } catch {}
         return;
       }
+      appliedStyleRef.current = styleRef.current;
       mapInstanceRef.current = map;
 
 
@@ -268,9 +272,11 @@ export default function InteractiveRouteMap({
   }, [initializeMap]);
 
   const handleStyleChange = useCallback(async (newStyle: MapStyle) => {
-    if (!mapInstanceRef.current || !mapRef.current || isChangingStyle || newStyle === currentMapStyle) {
+    if (!mapInstanceRef.current || !mapRef.current || isChangingStyle || newStyle === appliedStyleRef.current) {
       return;
     }
+    const previousStyle = appliedStyleRef.current;
+    appliedStyleRef.current = newStyle;
 
     onStyleChanging?.(true);
 
@@ -288,7 +294,6 @@ export default function InteractiveRouteMap({
       );
 
       mapInstanceRef.current = newMapInstance;
-      setCurrentMapStyle(newStyle);
       onStyleChange?.(newStyle);
 
       console.log(`✅ Successfully changed map style to ${newStyle}`);
@@ -299,6 +304,7 @@ export default function InteractiveRouteMap({
           JSON.stringify(error, null, 2);
       console.error('Detailed error:', errorMessage);
       setMapError(`Failed to change map style: ${errorMessage}`);
+      appliedStyleRef.current = previousStyle;
     } finally {
       setIsChangingStyle(false);
       onStyleChanging?.(false);
@@ -313,6 +319,13 @@ export default function InteractiveRouteMap({
       if (styleControlRef) styleControlRef.current = null;
     };
   }, [styleControlRef, handleStyleChange]);
+
+  useEffect(() => {
+    if (!isMapLoaded || isChangingStyle || mapError) return;
+    if (externalStyle && externalStyle !== appliedStyleRef.current) {
+      void handleStyleChange(externalStyle);
+    }
+  }, [externalStyle, isMapLoaded, isChangingStyle, mapError, handleStyleChange]);
 
   useEffect(() => {
     if (!mapInstanceRef.current || !isMapLoaded) return;
