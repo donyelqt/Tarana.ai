@@ -11,7 +11,7 @@ export function extractRouteCoordinates(legs: readonly LegGeometrySource[]): num
 }
 
 export function routeGeometryFingerprint(route: Pick<RouteData, 'legs'> | null | undefined): string {
-  if (!route) return ''
+  if (!route || !Array.isArray(route.legs)) return ''
   return extractRouteCoordinates(route.legs)
     .map(([lng, lat]) => `${lng},${lat}`)
     .join(';')

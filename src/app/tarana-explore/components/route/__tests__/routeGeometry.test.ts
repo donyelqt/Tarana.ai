@@ -1,4 +1,4 @@
-import { extractRouteCoordinates, toRouteLineFeature } from '../routeGeometry'
+import { extractRouteCoordinates, toRouteLineFeature, routeGeometryFingerprint } from '../routeGeometry'
 
 describe('extractRouteCoordinates', () => {
   it('flattens leg geometries into lng-lat pairs', () => {
@@ -33,5 +33,19 @@ describe('toRouteLineFeature', () => {
       properties: { routeId: 'route-1' },
       geometry: { type: 'LineString', coordinates: [[120.6, 16.41]] },
     })
+  })
+})
+
+describe('routeGeometryFingerprint', () => {
+  it('returns an empty fingerprint for nullish or legs-less routes', () => {
+    expect(routeGeometryFingerprint(null)).toBe('')
+    expect(routeGeometryFingerprint(undefined)).toBe('')
+    expect(routeGeometryFingerprint({} as never)).toBe('')
+  })
+
+  it('changes when leg coordinates change', () => {
+    const first = { legs: [{ geometry: { coordinates: [{ lat: 16.41, lng: 120.6 }] } }] } as never
+    const second = { legs: [{ geometry: { coordinates: [{ lat: 16.42, lng: 120.6 }] } }] } as never
+    expect(routeGeometryFingerprint(first)).not.toBe(routeGeometryFingerprint(second))
   })
 })
