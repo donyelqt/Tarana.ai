@@ -101,7 +101,7 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
   }, [plan.itinerary, planCityId])
 
   const handleSave = React.useCallback(async () => {
-    if (isSaving) return
+    if (isSaving || plan.isGenerating) return
     setIsSaving(true)
     try {
       await plan.save(null)
@@ -182,7 +182,7 @@ const PlanModeSurface: React.FC<PlanModeSurfaceProps> = ({
         activeDay={activeDay}
         onDayChange={setActiveDay}
         onSave={handleSave}
-        isSaving={isSaving}
+        isSaving={isSaving || plan.isGenerating}
         routeSummary={routeSummary}
         onClose={handleClearPlan}
         onMinimize={() => setSheetMinimized((v) => !v)}

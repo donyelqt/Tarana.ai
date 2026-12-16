@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import { __resetStopCoordinateCache } from '../../lib/resolveStopCoordinates'
 
 const saveMock = jest.fn(async (): Promise<void> => undefined)
+let mockIsGenerating = false
 const itinerary = {
   title: 'Test Trip',
   subtitle: 'Two stops',
@@ -24,7 +25,7 @@ jest.mock('../../hooks/usePlanMode', () => ({
     clearPlan: jest.fn(),
     itinerary,
     save: saveMock,
-    isGenerating: false,
+    isGenerating: mockIsGenerating,
     isOutOfCredits: false,
     isCheckingCredits: false,
     creditBalance: null,
@@ -61,6 +62,7 @@ beforeEach(() => {
   __resetStopCoordinateCache()
   pendingFetches = []
   saveMock.mockClear()
+  mockIsGenerating = false
   global.fetch = jest.fn((url: string) => {
     const q = new URLSearchParams(url.split('?')[1] ?? '').get('q') ?? ''
     return new Promise((resolve) => {
@@ -110,5 +112,16 @@ describe('PlanModeSurface settled publishing', () => {
       resolveSave()
     })
     expect(screen.getByTestId('save')).not.toBeDisabled()
+  })
+
+  it('locks save while a re-generation is in flight so the old itinerary cannot be saved under new form data', async () => {
+    mockIsGenerating = true
+    render(<PlanModeSurface islandSlot={null} onDayStops={jest.fn()} />)
+
+    expect(screen.getByTestId('save')).toBeDisabled()
+    await act(async () => {
+      screen.getByTestId('save').click()
+    })
+    expect(saveMock).not.toHaveBeenCalled()
   })
 })
