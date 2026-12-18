@@ -11,9 +11,8 @@ export const options = {
   },
 };
 
-// Baseline is committed so CI can compare drift. Update after intentional perf changes.
 const BASELINE = {
-  p50_ms: null, // fill after first run: e.g. 2800
+  p50_ms: null,
   p95_ms: null,
   zeroResultRate: null,
   tomtom429Rate: null,
@@ -22,11 +21,6 @@ const BASELINE = {
 
 const BASE_URL = __ENV.BASE_URL || "http://localhost:3000";
 
-// Bench auth proof. MUST construct the identical string as
-// src/lib/auth/benchToken.ts: domain "tarana-bench-v1", 300s windows,
-// header "x-bench-token" = "<window>:<hex-hmac-sha256>".
-// Secret comes from -e BENCH_HMAC_SECRET and must equal the server's
-// BENCH_HMAC_SECRET (with BENCH_BYPASS_AUTH=true, non-prod only).
 const BENCH_WINDOW_SECONDS = 300;
 const BENCH_DOMAIN = "tarana-bench-v1";
 
@@ -38,8 +32,6 @@ function benchToken() {
 }
 
 export function setup() {
-  // Fail fast on misconfiguration: without a proper secret every request
-  // 401s and the 30s run reports a threshold failure instead of the cause.
   const secret = (__ENV.BENCH_HMAC_SECRET || "").trim();
   if (secret.length < 32) {
     throw new Error("BENCH_HMAC_SECRET must be set (>=32 chars) and match the server's secret");
@@ -86,8 +78,6 @@ export default function () {
     },
   });
 
-  // 429 is surfaced as 200 with empty? Actually TomTom 429 is retried server-side; check header if exposed
-  // For now, treat any 429 at HTTP level as failure for threshold
   check(res, { "not 429": (r) => r.status !== 429 });
 
   sleep(0.2);

@@ -6,18 +6,23 @@ const SKIP = new Set(['node_modules', '.next', 'coverage', '.git', 'dist']);
 const ROOTS = process.argv.slice(2);
 const targets = ROOTS.length > 0 ? ROOTS : ['src', 'tests', 'scripts', 'public', 'tarana-mobile'];
 
-function walk(dir: string, out: string[]): void {
+function walk(dir: string, out: string[], fileOnly = false): void {
+  if (fileOnly) {
+    if (/\.(ts|tsx|mjs|js|cjs)$/.test(dir) && dir !== 'next-env.d.ts') out.push(dir);
+    return;
+  }
   let entries;
   try {
     entries = readdirSync(dir, { withFileTypes: true });
   } catch {
+    if (/\.(ts|tsx|mjs|js|cjs)$/.test(dir) && dir !== 'next-env.d.ts') out.push(dir);
     return;
   }
   for (const entry of entries) {
     if (entry.isDirectory()) {
       if (SKIP.has(entry.name)) continue;
       walk(join(dir, entry.name), out);
-    } else if (/\.tsx?$/.test(entry.name) && entry.name !== 'next-env.d.ts') {
+    } else if (/\.(ts|tsx|mjs|js|cjs)$/.test(entry.name) && entry.name !== 'next-env.d.ts') {
       out.push(join(dir, entry.name));
     }
   }
